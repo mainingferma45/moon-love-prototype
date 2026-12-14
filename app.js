@@ -1,6 +1,6 @@
 import * as THREE from './libs/three.module.js';
 import { OrbitControls } from './libs/OrbitControls.js';
-import { createLunar3DSystem } from './stone3d.js?v=6';
+import { createLunar3DSystem } from './stone3d.js?v=8';
 
 // ============================================================================
 // 1. Gabriel Taubin 3D Algebraic Heart Surface (Approved & Fixed)
@@ -433,6 +433,10 @@ const lunar3D = createLunar3DSystem({
   sampleMoonDisplacement,
   computeSectorBounds,
   computeStyleMultiplier,
+  getPlanetTextures: () => ({
+    map: nasaMaterial ? nasaMaterial.map : null,
+    normalMap: nasaMaterial ? nasaMaterial.normalMap : null
+  }),
   Y0_TAUBIN,
   HEART_SCALE
 });
@@ -1052,6 +1056,7 @@ function initMaterialsAndHeartMoon() {
     const cctx = c.getContext('2d');
     cctx.drawImage(img, 0, 0, cw, ch);
     moonMineralBuffer = { w: cw, h: ch, data: cctx.getImageData(0, 0, cw, ch).data };
+    lunar3D.refreshDynamicColors();
   };
 
   // Master Artemis 2 Mineral Color Mosaic (progressive 1K instant load -> seamless 4K upgrade)
@@ -1089,6 +1094,7 @@ function initMaterialsAndHeartMoon() {
       nasaMaterial.normalMap = tex;
       nasaMaterial.needsUpdate = true;
     }
+    lunar3D.refreshDynamicColors();
   });
 
   textureLoader.load('textures/moon_displacement_clean.jpg', (tex) => {
@@ -1110,7 +1116,7 @@ function initMaterialsAndHeartMoon() {
   });
 
   let loadedMicroDetail = neutralDispTex;
-  textureLoader.load('textures/lunar_micro_detail.jpg', (tex) => {
+  textureLoader.load('textures/game_regolith_albedo.jpg?v=v5', (tex) => {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.anisotropy = 16;
@@ -1119,7 +1125,7 @@ function initMaterialsAndHeartMoon() {
   });
 
   let loadedMicroNormal = neutralNormalTex;
-  textureLoader.load('textures/lunar_micro_normal.jpg', (tex) => {
+  textureLoader.load('textures/game_regolith_normal.jpg?v=v5', (tex) => {
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.anisotropy = 16;
@@ -1158,10 +1164,10 @@ function initMaterialsAndHeartMoon() {
         `#include <map_fragment>
         float macroFadeAlbedo = 1.0 - smoothstep(0.75, 4.2, length(vViewPosition));
         if (macroFadeAlbedo > 0.001) {
-          float det1 = texture2D(uMicroDetailMap, vMapUv * vec2(72.0, 36.0)).r - 0.5;
-          float det2 = texture2D(uMicroDetailMap, vMapUv * vec2(216.0, 108.0)).r - 0.5;
-          float microAlbedMod = (det1 * 0.65 + det2 * 0.55) * macroFadeAlbedo;
-          diffuseColor.rgb = clamp(diffuseColor.rgb * (1.0 + microAlbedMod * 0.44), 0.0, 1.0);
+          float det1 = texture2D(uMicroDetailMap, vMapUv * vec2(650.0, 325.0)).r - 0.56;
+          float det2 = texture2D(uMicroDetailMap, vMapUv * vec2(1750.0, 875.0)).r - 0.56;
+          float microAlbedMod = (det1 * 0.65 + det2 * 0.50) * macroFadeAlbedo;
+          diffuseColor.rgb = clamp(diffuseColor.rgb * (1.0 + microAlbedMod * 0.56), 0.0, 1.0);
         }`
       )
       .replace(
@@ -1171,9 +1177,9 @@ function initMaterialsAndHeartMoon() {
           mapN.xy *= normalScale;
           float macroFadeNorm = 1.0 - smoothstep(0.75, 4.2, length(vViewPosition));
           if (macroFadeNorm > 0.001) {
-            vec3 mn1 = texture2D(uMicroNormalMap, vNormalMapUv * vec2(72.0, 36.0)).xyz * 2.0 - 1.0;
-            vec3 mn2 = texture2D(uMicroNormalMap, vNormalMapUv * vec2(216.0, 108.0)).xyz * 2.0 - 1.0;
-            mapN.xy += (mn1.xy * 0.62 + mn2.xy * 0.58) * macroFadeNorm * 0.92;
+            vec3 mn1 = texture2D(uMicroNormalMap, vNormalMapUv * vec2(650.0, 325.0)).xyz * 2.0 - 1.0;
+            vec3 mn2 = texture2D(uMicroNormalMap, vNormalMapUv * vec2(1750.0, 875.0)).xyz * 2.0 - 1.0;
+            mapN.xy += (mn1.xy * 0.72 + mn2.xy * 0.65) * macroFadeNorm * 1.55;
           }
           normal = normalize( tbn * mapN );
         #else
@@ -2946,7 +2952,7 @@ function buildMacroSurfaceStage(plot, bounds, point, normal) {
     .addScaledVector(bitangent, 0.42)
     .addScaledVector(n, 0.60)
     .normalize();
-  const grazingSun = new THREE.DirectionalLight(0xffffff, 3.05);
+  const grazingSun = new THREE.DirectionalLight(0xffffff, 2.65);
   grazingSun.position.copy(point.clone().addScaledVector(solarDir, 1.4));
   grazingSun.target.position.copy(point);
   grazingSun.castShadow = true;
@@ -2957,16 +2963,16 @@ function buildMacroSurfaceStage(plot, bounds, point, normal) {
   grazingSun.shadow.camera.bottom = -0.26;
   grazingSun.shadow.camera.near = 0.15;
   grazingSun.shadow.camera.far = 3.2;
-  grazingSun.shadow.bias = -0.0007;
-  grazingSun.shadow.normalBias = 0.0052;
+  grazingSun.shadow.bias = -0.00045;
+  grazingSun.shadow.normalBias = 0.0020;
   macroStageGroup.add(grazingSun);
   macroStageGroup.add(grazingSun.target);
 
-  // Subtle Earthshine cool bounce & lateral fill so sunlit highlights shine while crevices stay rich
-  const macroHemi = new THREE.HemisphereLight(0xdce6f5, 0x181b22, 0.22);
+  // Subtle Earthshine cool bounce & lateral fill preserving native mineral hue and crisp lunar shadows
+  const macroHemi = new THREE.HemisphereLight(0xdce6f5, 0x181b22, 0.16);
   macroStageGroup.add(macroHemi);
 
-  const lateralFill = new THREE.DirectionalLight(0xaec2dc, 0.34);
+  const lateralFill = new THREE.DirectionalLight(0xaec2dc, 0.30);
   const fillDir = tangent.clone().multiplyScalar(-0.72).addScaledVector(bitangent, -0.42).addScaledVector(n, 0.36).normalize();
   lateralFill.position.copy(point.clone().addScaledVector(fillDir, 1.5));
   lateralFill.target.position.copy(point);
@@ -3018,8 +3024,8 @@ function landOnPoint(targetPoint, normal, plot = null, instant = false) {
   // Frame 3D stone monument at ~43 deg game-camera oblique angle clear of Love Card and bottom buttons
   const hasPlotCard = Boolean(plot && plot.id);
   const isCompactWidth = window.innerWidth < 1150;
-  const distMul = isCompactWidth ? 1.24 : 1.04;
-  const rightBias = hasPlotCard ? (isCompactWidth ? 0.068 : 0.072) : 0.0;
+  const distMul = isCompactWidth ? 1.26 : 1.08;
+  const rightBias = hasPlotCard ? (isCompactWidth ? 0.060 : 0.056) : 0.0;
 
   const targetCamPos = targetPoint.clone()
     .add(n.clone().multiplyScalar(0.245 * distMul))
@@ -3028,7 +3034,7 @@ function landOnPoint(targetPoint, normal, plot = null, instant = false) {
 
   const lookTarget = targetPoint.clone()
     .add(tangent.clone().multiplyScalar(rightBias))
-    .sub(bitangent.clone().multiplyScalar(0.022));
+    .sub(bitangent.clone().multiplyScalar(0.014));
 
   // If landing on empty Moon surface (double-click), also build 3D terrain patch
   if (!hasPlotCard && plot && plot.plotId) {
