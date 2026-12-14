@@ -1,0 +1,1137 @@
+{
+  "version": 1,
+  "font_family": "Exo2-Black Lunar Basalt 3D",
+  "cap_height": 1.0,
+  "space_advance": 0.30434782608695654,
+  "line_height": 1.24,
+  "glyphs": {
+    "А": {
+      "char": "А",
+      "codepoint": 1040,
+      "hex": "U_0410",
+      "file": "glyphs/U_0410.glb",
+      "advance_x": 0.9899,
+      "bbox": [
+        -0.013,
+        0.0,
+        1.0029,
+        1.0
+      ],
+      "triangles": 1849
+    },
+    "Б": {
+      "char": "Б",
+      "codepoint": 1041,
+      "hex": "U_0411",
+      "file": "glyphs/U_0411.glb",
+      "advance_x": 0.9391,
+      "bbox": [
+        0.0812,
+        -0.0116,
+        0.9101,
+        1.0116
+      ],
+      "triangles": 2237
+    },
+    "В": {
+      "char": "В",
+      "codepoint": 1042,
+      "hex": "U_0412",
+      "file": "glyphs/U_0412.glb",
+      "advance_x": 0.9623,
+      "bbox": [
+        0.0812,
+        -0.0116,
+        0.9232,
+        1.0116
+      ],
+      "triangles": 2722
+    },
+    "Г": {
+      "char": "Г",
+      "codepoint": 1043,
+      "hex": "U_0413",
+      "file": "glyphs/U_0413.glb",
+      "advance_x": 0.8029,
+      "bbox": [
+        0.0783,
+        0.0,
+        0.7971,
+        1.0058
+      ],
+      "triangles": 1191
+    },
+    "Д": {
+      "char": "Д",
+      "codepoint": 1044,
+      "hex": "U_0414",
+      "file": "glyphs/U_0414.glb",
+      "advance_x": 1.1348,
+      "bbox": [
+        0.0159,
+        -0.2188,
+        1.1174,
+        1.0
+      ],
+      "triangles": 2472
+    },
+    "Е": {
+      "char": "Е",
+      "codepoint": 1045,
+      "hex": "U_0415",
+      "file": "glyphs/U_0415.glb",
+      "advance_x": 0.8667,
+      "bbox": [
+        0.071,
+        -0.0058,
+        0.8261,
+        1.0058
+      ],
+      "triangles": 1968
+    },
+    "Ё": {
+      "char": "Ё",
+      "codepoint": 1025,
+      "hex": "U_0401",
+      "file": "glyphs/U_0401.glb",
+      "advance_x": 0.8667,
+      "bbox": [
+        0.071,
+        -0.0058,
+        0.8261,
+        1.3101
+      ],
+      "triangles": 2448
+    },
+    "Ж": {
+      "char": "Ж",
+      "codepoint": 1046,
+      "hex": "U_0416",
+      "file": "glyphs/U_0416.glb",
+      "advance_x": 1.4029,
+      "bbox": [
+        0.0101,
+        0.0,
+        1.3928,
+        1.0
+      ],
+      "triangles": 3812
+    },
+    "З": {
+      "char": "З",
+      "codepoint": 1047,
+      "hex": "U_0417",
+      "file": "glyphs/U_0417.glb",
+      "advance_x": 0.8493,
+      "bbox": [
+        0.029,
+        -0.0116,
+        0.8058,
+        1.0116
+      ],
+      "triangles": 2529
+    },
+    "И": {
+      "char": "И",
+      "codepoint": 1048,
+      "hex": "U_0418",
+      "file": "glyphs/U_0418.glb",
+      "advance_x": 1.0638,
+      "bbox": [
+        0.0826,
+        0.0,
+        0.9812,
+        1.0
+      ],
+      "triangles": 2282
+    },
+    "Й": {
+      "char": "Й",
+      "codepoint": 1049,
+      "hex": "U_0419",
+      "file": "glyphs/U_0419.glb",
+      "advance_x": 1.0638,
+      "bbox": [
+        0.0826,
+        0.0,
+        0.9812,
+        1.3188
+      ],
+      "triangles": 2818
+    },
+    "К": {
+      "char": "К",
+      "codepoint": 1050,
+      "hex": "U_041A",
+      "file": "glyphs/U_041A.glb",
+      "advance_x": 0.987,
+      "bbox": [
+        0.0826,
+        0.0,
+        0.9797,
+        1.0
+      ],
+      "triangles": 2296
+    },
+    "Л": {
+      "char": "Л",
+      "codepoint": 1051,
+      "hex": "U_041B",
+      "file": "glyphs/U_041B.glb",
+      "advance_x": 1.029,
+      "bbox": [
+        -0.0058,
+        -0.0167,
+        0.9464,
+        1.0
+      ],
+      "triangles": 2120
+    },
+    "М": {
+      "char": "М",
+      "codepoint": 1052,
+      "hex": "U_041C",
+      "file": "glyphs/U_041C.glb",
+      "advance_x": 1.3913,
+      "bbox": [
+        0.0638,
+        0.0,
+        1.3275,
+        1.0
+      ],
+      "triangles": 2610
+    },
+    "Н": {
+      "char": "Н",
+      "codepoint": 1053,
+      "hex": "U_041D",
+      "file": "glyphs/U_041D.glb",
+      "advance_x": 1.0464,
+      "bbox": [
+        0.0826,
+        0.0,
+        0.9638,
+        1.0
+      ],
+      "triangles": 1743
+    },
+    "О": {
+      "char": "О",
+      "codepoint": 1054,
+      "hex": "U_041E",
+      "file": "glyphs/U_041E.glb",
+      "advance_x": 1.0246,
+      "bbox": [
+        0.0464,
+        -0.0203,
+        0.9783,
+        1.0203
+      ],
+      "triangles": 2992
+    },
+    "П": {
+      "char": "П",
+      "codepoint": 1055,
+      "hex": "U_041F",
+      "file": "glyphs/U_041F.glb",
+      "advance_x": 1.0406,
+      "bbox": [
+        0.0826,
+        0.0,
+        0.958,
+        1.0
+      ],
+      "triangles": 1758
+    },
+    "Р": {
+      "char": "Р",
+      "codepoint": 1056,
+      "hex": "U_0420",
+      "file": "glyphs/U_0420.glb",
+      "advance_x": 0.942,
+      "bbox": [
+        0.0812,
+        0.0,
+        0.9188,
+        1.0145
+      ],
+      "triangles": 1950
+    },
+    "С": {
+      "char": "С",
+      "codepoint": 1057,
+      "hex": "U_0421",
+      "file": "glyphs/U_0421.glb",
+      "advance_x": 0.8768,
+      "bbox": [
+        0.0464,
+        -0.0174,
+        0.8507,
+        1.0174
+      ],
+      "triangles": 2209
+    },
+    "Т": {
+      "char": "Т",
+      "codepoint": 1058,
+      "hex": "U_0422",
+      "file": "glyphs/U_0422.glb",
+      "advance_x": 0.9029,
+      "bbox": [
+        0.0145,
+        0.0,
+        0.8884,
+        1.0
+      ],
+      "triangles": 1162
+    },
+    "У": {
+      "char": "У",
+      "codepoint": 1059,
+      "hex": "U_0423",
+      "file": "glyphs/U_0423.glb",
+      "advance_x": 0.9029,
+      "bbox": [
+        -0.0101,
+        -0.0228,
+        0.913,
+        1.0
+      ],
+      "triangles": 1854
+    },
+    "Ф": {
+      "char": "Ф",
+      "codepoint": 1060,
+      "hex": "U_0424",
+      "file": "glyphs/U_0424.glb",
+      "advance_x": 1.271,
+      "bbox": [
+        0.0232,
+        -0.0203,
+        1.2478,
+        1.0638
+      ],
+      "triangles": 2820
+    },
+    "Х": {
+      "char": "Х",
+      "codepoint": 1061,
+      "hex": "U_0425",
+      "file": "glyphs/U_0425.glb",
+      "advance_x": 0.9812,
+      "bbox": [
+        -0.0072,
+        0.0,
+        0.9884,
+        1.0
+      ],
+      "triangles": 1592
+    },
+    "Ц": {
+      "char": "Ц",
+      "codepoint": 1062,
+      "hex": "U_0426",
+      "file": "glyphs/U_0426.glb",
+      "advance_x": 1.0638,
+      "bbox": [
+        0.0826,
+        -0.2188,
+        1.0449,
+        1.0
+      ],
+      "triangles": 1986
+    },
+    "Ч": {
+      "char": "Ч",
+      "codepoint": 1063,
+      "hex": "U_0427",
+      "file": "glyphs/U_0427.glb",
+      "advance_x": 1.0058,
+      "bbox": [
+        0.0507,
+        0.0,
+        0.9232,
+        1.0
+      ],
+      "triangles": 1879
+    },
+    "Ш": {
+      "char": "Ш",
+      "codepoint": 1064,
+      "hex": "U_0428",
+      "file": "glyphs/U_0428.glb",
+      "advance_x": 1.4768,
+      "bbox": [
+        0.0826,
+        0.0,
+        1.3942,
+        1.0
+      ],
+      "triangles": 2744
+    },
+    "Щ": {
+      "char": "Щ",
+      "codepoint": 1065,
+      "hex": "U_0429",
+      "file": "glyphs/U_0429.glb",
+      "advance_x": 1.5188,
+      "bbox": [
+        0.0826,
+        -0.2188,
+        1.4986,
+        1.0
+      ],
+      "triangles": 3012
+    },
+    "Ъ": {
+      "char": "Ъ",
+      "codepoint": 1066,
+      "hex": "U_042A",
+      "file": "glyphs/U_042A.glb",
+      "advance_x": 1.1391,
+      "bbox": [
+        0.013,
+        -0.0116,
+        1.1101,
+        1.0
+      ],
+      "triangles": 2088
+    },
+    "Ы": {
+      "char": "Ы",
+      "codepoint": 1067,
+      "hex": "U_042B",
+      "file": "glyphs/U_042B.glb",
+      "advance_x": 1.3841,
+      "bbox": [
+        0.0826,
+        -0.0116,
+        1.3014,
+        1.0
+      ],
+      "triangles": 2674
+    },
+    "Ь": {
+      "char": "Ь",
+      "codepoint": 1068,
+      "hex": "U_042C",
+      "file": "glyphs/U_042C.glb",
+      "advance_x": 0.9188,
+      "bbox": [
+        0.0826,
+        -0.0116,
+        0.8899,
+        1.0
+      ],
+      "triangles": 1874
+    },
+    "Э": {
+      "char": "Э",
+      "codepoint": 1069,
+      "hex": "U_042D",
+      "file": "glyphs/U_042D.glb",
+      "advance_x": 0.8797,
+      "bbox": [
+        0.0333,
+        -0.0174,
+        0.8333,
+        1.0174
+      ],
+      "triangles": 2106
+    },
+    "Ю": {
+      "char": "Ю",
+      "codepoint": 1070,
+      "hex": "U_042E",
+      "file": "glyphs/U_042E.glb",
+      "advance_x": 1.4797,
+      "bbox": [
+        0.0826,
+        -0.0203,
+        1.4333,
+        1.0203
+      ],
+      "triangles": 3434
+    },
+    "Я": {
+      "char": "Я",
+      "codepoint": 1071,
+      "hex": "U_042F",
+      "file": "glyphs/U_042F.glb",
+      "advance_x": 0.9623,
+      "bbox": [
+        0.0188,
+        0.0,
+        0.8812,
+        1.0145
+      ],
+      "triangles": 2449
+    },
+    "A": {
+      "char": "A",
+      "codepoint": 65,
+      "hex": "U_0041",
+      "file": "glyphs/U_0041.glb",
+      "advance_x": 0.9899,
+      "bbox": [
+        -0.013,
+        0.0,
+        1.0029,
+        1.0
+      ],
+      "triangles": 1849
+    },
+    "B": {
+      "char": "B",
+      "codepoint": 66,
+      "hex": "U_0042",
+      "file": "glyphs/U_0042.glb",
+      "advance_x": 0.9565,
+      "bbox": [
+        0.0754,
+        -0.0116,
+        0.9174,
+        1.0116
+      ],
+      "triangles": 2722
+    },
+    "C": {
+      "char": "C",
+      "codepoint": 67,
+      "hex": "U_0043",
+      "file": "glyphs/U_0043.glb",
+      "advance_x": 0.8768,
+      "bbox": [
+        0.0464,
+        -0.0174,
+        0.8507,
+        1.0174
+      ],
+      "triangles": 2209
+    },
+    "D": {
+      "char": "D",
+      "codepoint": 68,
+      "hex": "U_0044",
+      "file": "glyphs/U_0044.glb",
+      "advance_x": 1.0159,
+      "bbox": [
+        0.0754,
+        -0.0145,
+        0.9696,
+        1.0145
+      ],
+      "triangles": 2364
+    },
+    "E": {
+      "char": "E",
+      "codepoint": 69,
+      "hex": "U_0045",
+      "file": "glyphs/U_0045.glb",
+      "advance_x": 0.8638,
+      "bbox": [
+        0.0681,
+        -0.0058,
+        0.8232,
+        1.0058
+      ],
+      "triangles": 1968
+    },
+    "F": {
+      "char": "F",
+      "codepoint": 70,
+      "hex": "U_0046",
+      "file": "glyphs/U_0046.glb",
+      "advance_x": 0.8319,
+      "bbox": [
+        0.0725,
+        0.0,
+        0.813,
+        1.0058
+      ],
+      "triangles": 1488
+    },
+    "G": {
+      "char": "G",
+      "codepoint": 71,
+      "hex": "U_0047",
+      "file": "glyphs/U_0047.glb",
+      "advance_x": 0.9681,
+      "bbox": [
+        0.0464,
+        -0.0203,
+        0.9145,
+        1.0203
+      ],
+      "triangles": 2928
+    },
+    "H": {
+      "char": "H",
+      "codepoint": 72,
+      "hex": "U_0048",
+      "file": "glyphs/U_0048.glb",
+      "advance_x": 1.0348,
+      "bbox": [
+        0.0768,
+        0.0,
+        0.958,
+        1.0
+      ],
+      "triangles": 1743
+    },
+    "I": {
+      "char": "I",
+      "codepoint": 73,
+      "hex": "U_0049",
+      "file": "glyphs/U_0049.glb",
+      "advance_x": 0.4652,
+      "bbox": [
+        0.0768,
+        0.0,
+        0.3884,
+        1.0
+      ],
+      "triangles": 798
+    },
+    "J": {
+      "char": "J",
+      "codepoint": 74,
+      "hex": "U_004A",
+      "file": "glyphs/U_004A.glb",
+      "advance_x": 0.5855,
+      "bbox": [
+        0.0145,
+        -0.0203,
+        0.513,
+        1.0
+      ],
+      "triangles": 1078
+    },
+    "K": {
+      "char": "K",
+      "codepoint": 75,
+      "hex": "U_004B",
+      "file": "glyphs/U_004B.glb",
+      "advance_x": 0.9797,
+      "bbox": [
+        0.0768,
+        0.0,
+        0.9928,
+        1.0
+      ],
+      "triangles": 1901
+    },
+    "L": {
+      "char": "L",
+      "codepoint": 76,
+      "hex": "U_004C",
+      "file": "glyphs/U_004C.glb",
+      "advance_x": 0.8072,
+      "bbox": [
+        0.0725,
+        -0.0058,
+        0.7986,
+        1.0
+      ],
+      "triangles": 1264
+    },
+    "M": {
+      "char": "M",
+      "codepoint": 77,
+      "hex": "U_004D",
+      "file": "glyphs/U_004D.glb",
+      "advance_x": 1.3797,
+      "bbox": [
+        0.058,
+        0.0,
+        1.3217,
+        1.0
+      ],
+      "triangles": 2610
+    },
+    "N": {
+      "char": "N",
+      "codepoint": 78,
+      "hex": "U_004E",
+      "file": "glyphs/U_004E.glb",
+      "advance_x": 1.0696,
+      "bbox": [
+        0.0754,
+        0.0,
+        0.9957,
+        1.0
+      ],
+      "triangles": 2320
+    },
+    "O": {
+      "char": "O",
+      "codepoint": 79,
+      "hex": "U_004F",
+      "file": "glyphs/U_004F.glb",
+      "advance_x": 1.0246,
+      "bbox": [
+        0.0464,
+        -0.0203,
+        0.9783,
+        1.0203
+      ],
+      "triangles": 2992
+    },
+    "P": {
+      "char": "P",
+      "codepoint": 80,
+      "hex": "U_0050",
+      "file": "glyphs/U_0050.glb",
+      "advance_x": 0.9362,
+      "bbox": [
+        0.0754,
+        0.0,
+        0.913,
+        1.0145
+      ],
+      "triangles": 1950
+    },
+    "Q": {
+      "char": "Q",
+      "codepoint": 81,
+      "hex": "U_0051",
+      "file": "glyphs/U_0051.glb",
+      "advance_x": 1.0246,
+      "bbox": [
+        0.0464,
+        -0.3986,
+        0.9783,
+        1.0203
+      ],
+      "triangles": 3385
+    },
+    "R": {
+      "char": "R",
+      "codepoint": 82,
+      "hex": "U_0052",
+      "file": "glyphs/U_0052.glb",
+      "advance_x": 0.9797,
+      "bbox": [
+        0.0754,
+        0.0,
+        0.9609,
+        1.0145
+      ],
+      "triangles": 2444
+    },
+    "S": {
+      "char": "S",
+      "codepoint": 83,
+      "hex": "U_0053",
+      "file": "glyphs/U_0053.glb",
+      "advance_x": 0.8841,
+      "bbox": [
+        0.0435,
+        -0.0203,
+        0.8478,
+        1.0203
+      ],
+      "triangles": 2548
+    },
+    "T": {
+      "char": "T",
+      "codepoint": 84,
+      "hex": "U_0054",
+      "file": "glyphs/U_0054.glb",
+      "advance_x": 0.9029,
+      "bbox": [
+        0.0145,
+        0.0,
+        0.8884,
+        1.0
+      ],
+      "triangles": 1162
+    },
+    "U": {
+      "char": "U",
+      "codepoint": 85,
+      "hex": "U_0055",
+      "file": "glyphs/U_0055.glb",
+      "advance_x": 1.0217,
+      "bbox": [
+        0.0681,
+        -0.0203,
+        0.9536,
+        1.0
+      ],
+      "triangles": 1926
+    },
+    "V": {
+      "char": "V",
+      "codepoint": 86,
+      "hex": "U_0056",
+      "file": "glyphs/U_0056.glb",
+      "advance_x": 0.971,
+      "bbox": [
+        -0.0029,
+        0.0,
+        0.9739,
+        1.0
+      ],
+      "triangles": 1741
+    },
+    "W": {
+      "char": "W",
+      "codepoint": 87,
+      "hex": "U_0057",
+      "file": "glyphs/U_0057.glb",
+      "advance_x": 1.4536,
+      "bbox": [
+        0.029,
+        0.0,
+        1.4246,
+        1.0
+      ],
+      "triangles": 3466
+    },
+    "X": {
+      "char": "X",
+      "codepoint": 88,
+      "hex": "U_0058",
+      "file": "glyphs/U_0058.glb",
+      "advance_x": 0.9812,
+      "bbox": [
+        -0.0072,
+        0.0,
+        0.9884,
+        1.0
+      ],
+      "triangles": 1592
+    },
+    "Y": {
+      "char": "Y",
+      "codepoint": 89,
+      "hex": "U_0059",
+      "file": "glyphs/U_0059.glb",
+      "advance_x": 0.9478,
+      "bbox": [
+        -0.0145,
+        0.0,
+        0.9623,
+        1.0
+      ],
+      "triangles": 1419
+    },
+    "Z": {
+      "char": "Z",
+      "codepoint": 90,
+      "hex": "U_005A",
+      "file": "glyphs/U_005A.glb",
+      "advance_x": 0.8768,
+      "bbox": [
+        0.042,
+        0.0,
+        0.8362,
+        1.0
+      ],
+      "triangles": 1395
+    },
+    "0": {
+      "char": "0",
+      "codepoint": 48,
+      "hex": "U_0030",
+      "file": "glyphs/U_0030.glb",
+      "advance_x": 0.9536,
+      "bbox": [
+        0.0493,
+        -0.0203,
+        0.9043,
+        1.0203
+      ],
+      "triangles": 2446
+    },
+    "1": {
+      "char": "1",
+      "codepoint": 49,
+      "hex": "U_0031",
+      "file": "glyphs/U_0031.glb",
+      "advance_x": 0.6754,
+      "bbox": [
+        0.0029,
+        0.0,
+        0.571,
+        1.0
+      ],
+      "triangles": 1025
+    },
+    "2": {
+      "char": "2",
+      "codepoint": 50,
+      "hex": "U_0032",
+      "file": "glyphs/U_0032.glb",
+      "advance_x": 0.8696,
+      "bbox": [
+        0.0478,
+        0.0,
+        0.8232,
+        1.0174
+      ],
+      "triangles": 2146
+    },
+    "3": {
+      "char": "3",
+      "codepoint": 51,
+      "hex": "U_0033",
+      "file": "glyphs/U_0033.glb",
+      "advance_x": 0.8377,
+      "bbox": [
+        0.0406,
+        -0.0203,
+        0.787,
+        1.0203
+      ],
+      "triangles": 2488
+    },
+    "4": {
+      "char": "4",
+      "codepoint": 52,
+      "hex": "U_0034",
+      "file": "glyphs/U_0034.glb",
+      "advance_x": 0.9551,
+      "bbox": [
+        0.0136,
+        0.0,
+        0.9304,
+        1.0
+      ],
+      "triangles": 1612
+    },
+    "5": {
+      "char": "5",
+      "codepoint": 53,
+      "hex": "U_0035",
+      "file": "glyphs/U_0035.glb",
+      "advance_x": 0.8232,
+      "bbox": [
+        0.0348,
+        -0.0174,
+        0.7841,
+        1.0
+      ],
+      "triangles": 2097
+    },
+    "6": {
+      "char": "6",
+      "codepoint": 54,
+      "hex": "U_0036",
+      "file": "glyphs/U_0036.glb",
+      "advance_x": 0.8812,
+      "bbox": [
+        0.0507,
+        -0.0174,
+        0.8449,
+        1.0174
+      ],
+      "triangles": 2581
+    },
+    "7": {
+      "char": "7",
+      "codepoint": 55,
+      "hex": "U_0037",
+      "file": "glyphs/U_0037.glb",
+      "advance_x": 0.787,
+      "bbox": [
+        0.0203,
+        0.0,
+        0.7819,
+        1.0
+      ],
+      "triangles": 1211
+    },
+    "8": {
+      "char": "8",
+      "codepoint": 56,
+      "hex": "U_0038",
+      "file": "glyphs/U_0038.glb",
+      "advance_x": 0.9261,
+      "bbox": [
+        0.0536,
+        -0.0203,
+        0.8739,
+        1.0203
+      ],
+      "triangles": 3734
+    },
+    "9": {
+      "char": "9",
+      "codepoint": 57,
+      "hex": "U_0039",
+      "file": "glyphs/U_0039.glb",
+      "advance_x": 0.8812,
+      "bbox": [
+        0.0391,
+        -0.0174,
+        0.829,
+        1.0174
+      ],
+      "triangles": 2583
+    },
+    "&": {
+      "char": "&",
+      "codepoint": 38,
+      "hex": "U_0026",
+      "file": "glyphs/U_0026.glb",
+      "advance_x": 1.1029,
+      "bbox": [
+        0.0507,
+        -0.0203,
+        1.0754,
+        1.0203
+      ],
+      "triangles": 3514
+    },
+    ".": {
+      "char": ".",
+      "codepoint": 46,
+      "hex": "U_002E",
+      "file": "glyphs/U_002E.glb",
+      "advance_x": 0.3754,
+      "bbox": [
+        0.0493,
+        0.0,
+        0.3261,
+        0.2681
+      ],
+      "triangles": 456
+    },
+    ",": {
+      "char": ",",
+      "codepoint": 44,
+      "hex": "U_002C",
+      "file": "glyphs/U_002C.glb",
+      "advance_x": 0.3696,
+      "bbox": [
+        0.0464,
+        -0.2348,
+        0.3174,
+        0.2681
+      ],
+      "triangles": 597
+    },
+    "!": {
+      "char": "!",
+      "codepoint": 33,
+      "hex": "U_0021",
+      "file": "glyphs/U_0021.glb",
+      "advance_x": 0.4768,
+      "bbox": [
+        0.087,
+        0.0,
+        0.3884,
+        1.0072
+      ],
+      "triangles": 1027
+    },
+    "?": {
+      "char": "?",
+      "codepoint": 63,
+      "hex": "U_003F",
+      "file": "glyphs/U_003F.glb",
+      "advance_x": 0.7768,
+      "bbox": [
+        0.0348,
+        0.0,
+        0.7464,
+        1.0319
+      ],
+      "triangles": 1976
+    },
+    "-": {
+      "char": "-",
+      "codepoint": 45,
+      "hex": "U_002D",
+      "file": "glyphs/U_002D.glb",
+      "advance_x": 0.5493,
+      "bbox": [
+        0.0638,
+        0.2841,
+        0.4855,
+        0.4609
+      ],
+      "triangles": 304
+    },
+    ":": {
+      "char": ":",
+      "codepoint": 58,
+      "hex": "U_003A",
+      "file": "glyphs/U_003A.glb",
+      "advance_x": 0.4014,
+      "bbox": [
+        0.0507,
+        0.0014,
+        0.3275,
+        0.6696
+      ],
+      "triangles": 912
+    },
+    "«": {
+      "char": "«",
+      "codepoint": 171,
+      "hex": "U_00AB",
+      "file": "glyphs/U_00AB.glb",
+      "advance_x": 0.8,
+      "bbox": [
+        0.0304,
+        0.0377,
+        0.7594,
+        0.6812
+      ],
+      "triangles": 908
+    },
+    "»": {
+      "char": "»",
+      "codepoint": 187,
+      "hex": "U_00BB",
+      "file": "glyphs/U_00BB.glb",
+      "advance_x": 0.8,
+      "bbox": [
+        0.0406,
+        0.0377,
+        0.7696,
+        0.6812
+      ],
+      "triangles": 908
+    },
+    "(": {
+      "char": "(",
+      "codepoint": 40,
+      "hex": "U_0028",
+      "file": "glyphs/U_0028.glb",
+      "advance_x": 0.5391,
+      "bbox": [
+        0.0362,
+        -0.2391,
+        0.5304,
+        1.1449
+      ],
+      "triangles": 1210
+    },
+    ")": {
+      "char": ")",
+      "codepoint": 41,
+      "hex": "U_0029",
+      "file": "glyphs/U_0029.glb",
+      "advance_x": 0.5391,
+      "bbox": [
+        0.0087,
+        -0.2391,
+        0.5029,
+        1.1449
+      ],
+      "triangles": 1210
+    }
+  },
+  "rocks": [
+    "rocks/rock_0.glb",
+    "rocks/rock_1.glb",
+    "rocks/rock_2.glb",
+    "rocks/rock_3.glb",
+    "rocks/rock_4.glb",
+    "rocks/rock_5.glb"
+  ]
+}

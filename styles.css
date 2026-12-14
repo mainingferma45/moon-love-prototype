@@ -601,3 +601,19 @@ header {
   background: var(--accent-gold);
   color: #0c0e14;
 }
+
+@media (max-width: 1100px) {
+  .love-card {
+    top: 76px;
+    right: 14px;
+    max-width: 265px;
+    padding: 16px;
+  }
+  .love-card-names {
+    font-size: 18px;
+  }
+  .love-card-message {
+    font-size: 12px;
+    padding: 9px 10px;
+  }
+}

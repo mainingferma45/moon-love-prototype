@@ -1,5 +1,6 @@
 import * as THREE from './libs/three.module.js';
 import { OrbitControls } from './libs/OrbitControls.js';
+import { createLunar3DSystem } from './stone3d.js?v=6';
 
 // ============================================================================
 // 1. Gabriel Taubin 3D Algebraic Heart Surface (Approved & Fixed)
@@ -416,61 +417,36 @@ let currentZoomMode = 'orbit'; // 'orbit' | 'macro' | 'top'
 // Planet Earth in celestial background
 let earthGroup, earthMesh, earthCloudsMesh;
 
-// Dynamic macro stage elements (Rover tracks & surface lighting)
+// Dynamic macro stage elements (3D cratered terrain, solar shadows, rock scatter)
 let macroStageGroup = null;
+let activeMacroContext = null;
+let orbitLights = [];
 let groundSpotLight = null;
 let haloMesh = null;
 
-// Preload authentic monolithic stone monument textures
-const MONUMENT_REV = 'v20';
-const stoneMonumentImages = {
-  'SEC-LV-0000001': new Image(),
-  'SEC-AM-0588563': new Image(),
-  'SEC-CU-0653406': new Image(),
-  'SEC-VE-0387635': new Image(),
-  'SEC-AU-0346406': new Image()
-};
-const STONE_MONUMENT_SRCS = {
-  'SEC-LV-0000001': 'assembled_ya_tebya_lyublyu.png?v=' + MONUMENT_REV,
-  'SEC-AM-0588563': 'assembled_alexey_maria.png?v=' + MONUMENT_REV,
-  'SEC-CU-0653406': 'assembled_danil_katya.png?v=' + MONUMENT_REV,
-  'SEC-VE-0387635': 'assembled_sergey_anna.png?v=' + MONUMENT_REV,
-  'SEC-AU-0346406': 'assembled_maxim_elena.png?v=' + MONUMENT_REV
-};
-for (const [plotId, img] of Object.entries(stoneMonumentImages)) {
-  img.onload = () => {
-    updatePlotDecal(plotId);
-  };
-  img.onerror = () => {
-    img.datasetFailed = '1';
-    updatePlotDecal(plotId);
-  };
-  img.src = STONE_MONUMENT_SRCS[plotId];
-}
+const lunar3D = createLunar3DSystem({
+  getHeartSurfacePoint,
+  getHeartSurfaceNormal,
+  getTaubinSurfacePoint,
+  getTaubinNormal,
+  sampleMoonMineralColor,
+  sampleMoonDisplacement,
+  computeSectorBounds,
+  computeStyleMultiplier,
+  Y0_TAUBIN,
+  HEART_SCALE
+});
 
-// Non-blocking preload of modular lunar rock alphabet atlas (stone_alphabet/)
+// Keep references for compatibility while 3D PBR assets initialize
+const MONUMENT_REV = 'v20';
+const stoneMonumentImages = {};
+const STONE_MONUMENT_SRCS = {};
 const STONE_ALPHABET_REV = 'v3';
-const stoneAlphabet = {
-  manifest: null,
-  images: new Map(),
-  loadedCount: 0,
-  totalCount: 0,
-  fullyLoaded: false
-};
+const stoneAlphabet = { manifest: null, images: new Map(), loadedCount: 0, totalCount: 0, fullyLoaded: true };
 let customStoneRefreshTimer = null;
 
-function getHeroMonumentImage(plot) {
-  if (!plot || !stoneMonumentImages) return null;
-  let stoneImg = stoneMonumentImages[plot.id] || null;
-  if (!stoneImg) {
-    const upperNames = (plot.names || '').toUpperCase();
-    if (upperNames.includes('Я ТЕБЯ ЛЮБЛЮ')) stoneImg = stoneMonumentImages['SEC-LV-0000001'];
-    else if (upperNames.includes('АЛЕКСЕЙ') && upperNames.includes('МАРИЯ')) stoneImg = stoneMonumentImages['SEC-AM-0588563'];
-    else if (upperNames.includes('ДАНИЛ') && upperNames.includes('КАТЯ')) stoneImg = stoneMonumentImages['SEC-CU-0653406'];
-    else if (upperNames.includes('СЕРГЕЙ') && upperNames.includes('АННА')) stoneImg = stoneMonumentImages['SEC-VE-0387635'];
-    else if (upperNames.includes('МАКСИМ') && upperNames.includes('ЕЛЕНА')) stoneImg = stoneMonumentImages['SEC-AU-0346406'];
-  }
-  return stoneImg;
+function getHeroMonumentImage() {
+  return null;
 }
 
 function scheduleCustomStoneRefresh() {
@@ -479,60 +455,18 @@ function scheduleCustomStoneRefresh() {
     customStoneRefreshTimer = null;
     if (!pinsGroup || !Array.isArray(plots)) return;
     plots.forEach(plot => {
-      const heroImg = getHeroMonumentImage(plot);
-      if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) return;
       updatePlotDecal(plot.id);
     });
   }, 120);
 }
 
-function preloadStoneAlphabet() {
-  fetch(`stone_alphabet/manifest.json?v=${STONE_ALPHABET_REV}`)
-    .then(res => {
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return res.json();
-    })
-    .then(manifest => {
-      if (!manifest || !manifest.glyphs) return;
-      stoneAlphabet.manifest = manifest;
-      const entries = Object.entries(manifest.glyphs);
-      stoneAlphabet.totalCount = entries.length;
-      if (entries.length === 0) {
-        stoneAlphabet.fullyLoaded = true;
-        return;
-      }
-
-      let finished = 0;
-      const markFinished = () => {
-        finished++;
-        if (finished >= entries.length) {
-          stoneAlphabet.fullyLoaded = true;
-        }
-        scheduleCustomStoneRefresh();
-      };
-
-      for (const [ch, meta] of entries) {
-        const img = new Image();
-        img.decoding = 'async';
-        const record = { img, loaded: false, failed: false, shadowCanvas: null, stoneCanvas: null };
-        stoneAlphabet.images.set(ch, record);
-        img.onload = () => {
-          record.loaded = true;
-          stoneAlphabet.loadedCount++;
-          markFinished();
-        };
-        img.onerror = () => {
-          record.failed = true;
-          markFinished();
-        };
-        img.src = `stone_alphabet/${meta.file}?v=${STONE_ALPHABET_REV}`;
-      }
-    })
-    .catch(() => {
-      // Keep procedural drawDynamicStoneInscription fallback silently active
-    });
-}
-setTimeout(preloadStoneAlphabet, 250);
+lunar3D.preloadAssets(plots, () => {
+  if (typeof createPins === 'function') createPins();
+  if (currentZoomMode === 'macro' && activeMacroContext) {
+    const { plot, bounds, point, normal } = activeMacroContext;
+    buildMacroSurfaceStage(plot, bounds, point, normal);
+  }
+});
 
 // Lightweight micro-regolith grain source for procedural carved lunar rock
 let lunarMicroGrainData = null;
@@ -546,8 +480,8 @@ lunarMicroGrainImg.onload = () => {
   c.height = h;
   const cctx = c.getContext('2d');
   cctx.drawImage(lunarMicroGrainImg, 0, 0, w, h);
+  // Grazing key light for macro mode uses shadowMap; orbital loaders don't need full pin rebuilds
   lunarMicroGrainData = { w, h, data: cctx.getImageData(0, 0, w, h).data };
-  schedulePinsRefresh();
 };
 
 // Cached samplers for Moon mineral palette & elevation displacement
@@ -611,17 +545,8 @@ function updatePlotDecal(plotId) {
   if (!pinsGroup) return;
   pinsGroup.children.forEach(group => {
     if (group.userData && group.userData.id === plotId) {
-      const mesh = group.children.find(c => c.isMesh && !c.userData.isHitProxy);
-      if (mesh && mesh.material) {
-        if (mesh.material.map) mesh.material.map.dispose();
-        if (mesh.material.normalMap) mesh.material.normalMap.dispose();
-        if (mesh.material.displacementMap) mesh.material.displacementMap.dispose();
-        const maps = createGroundEngravingMaps(group.userData);
-        mesh.material.map = maps.map;
-        mesh.material.normalMap = maps.normalMap;
-        mesh.material.displacementMap = maps.displacementMap;
-        mesh.material.needsUpdate = true;
-      }
+      const bounds = computeSectorBounds(parseFloat(group.userData.lat), parseFloat(group.userData.lon));
+      lunar3D.populatePlot3DMonument(group, group.userData, bounds);
     }
   });
 }
@@ -642,9 +567,11 @@ function initScene() {
 
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.95;
+  renderer.toneMappingExposure = 1.02;
   container.appendChild(renderer.domElement);
 
   controls = new OrbitControls(camera, renderer.domElement);
@@ -704,42 +631,48 @@ function initScene() {
 }
 
 function setupLighting() {
-  // Balanced ambient & hemisphere lighting preserving crater contrast and preventing highlight washout
-  const hemiLight = new THREE.HemisphereLight(0xe8f0fc, 0x181a24, 0.32);
-  scene.add(hemiLight);
+  orbitLights = [];
+  const registerOrbitLight = (light, baseIntensity) => {
+    light.intensity = baseIntensity;
+    orbitLights.push({ light, baseIntensity });
+    scene.add(light);
+    return light;
+  };
 
-  const ambientLight = new THREE.AmbientLight(0xd0d8e6, 0.22);
-  scene.add(ambientLight);
+  // Balanced ambient & hemisphere lighting preserving crater contrast and preventing highlight washout
+  registerOrbitLight(new THREE.HemisphereLight(0xe8f0fc, 0x181a24, 0.30), 0.30);
+  registerOrbitLight(new THREE.AmbientLight(0xd0d8e6, 0.20), 0.20);
 
   // Grazing key light for front hemisphere: produces deep shadows in craters
-  const frontKeyLight = new THREE.DirectionalLight(0xfffaee, 1.65);
+  const frontKeyLight = registerOrbitLight(new THREE.DirectionalLight(0xfffaee, 1.68), 1.68);
   frontKeyLight.position.set(34, 12, 24);
-  scene.add(frontKeyLight);
 
-  const frontFillLight = new THREE.DirectionalLight(0x98b4d8, 0.55);
+  const frontFillLight = registerOrbitLight(new THREE.DirectionalLight(0x98b4d8, 0.50), 0.50);
   frontFillLight.position.set(-28, -10, 22);
-  scene.add(frontFillLight);
 
   // Grazing raking lights for back hemisphere: ensures farside is well lit with sharp crater relief and no blowout
-  const backKeyLight = new THREE.DirectionalLight(0xf0f5ff, 1.45);
+  const backKeyLight = registerOrbitLight(new THREE.DirectionalLight(0xf0f5ff, 1.45), 1.45);
   backKeyLight.position.set(-36, 12, -22);
-  scene.add(backKeyLight);
 
-  const backFillLight = new THREE.DirectionalLight(0x90a8c8, 0.45);
+  const backFillLight = registerOrbitLight(new THREE.DirectionalLight(0x90a8c8, 0.42), 0.42);
   backFillLight.position.set(30, -12, -26);
-  scene.add(backFillLight);
 
   // Top lighting for upper lobes and cleft
-  const topCrownLight = new THREE.DirectionalLight(0xffffff, 0.90);
+  const topCrownLight = registerOrbitLight(new THREE.DirectionalLight(0xffffff, 0.88), 0.88);
   topCrownLight.position.set(0, 30, 6);
   topCrownLight.target.position.set(0, 0, 0);
-  scene.add(topCrownLight);
   scene.add(topCrownLight.target);
 
   // Bottom tip fill
-  const bottomLight = new THREE.DirectionalLight(0x9eb2cc, 0.50);
+  const bottomLight = registerOrbitLight(new THREE.DirectionalLight(0x9eb2cc, 0.48), 0.48);
   bottomLight.position.set(0, -28, 0);
-  scene.add(bottomLight);
+}
+
+function setOrbitLightsMacroMode(isMacro) {
+  const mul = isMacro ? 0.055 : 1.0;
+  for (const item of orbitLights) {
+    item.light.intensity = item.baseIntensity * mul;
+  }
 }
 
 function createStarfield() {
@@ -1119,7 +1052,6 @@ function initMaterialsAndHeartMoon() {
     const cctx = c.getContext('2d');
     cctx.drawImage(img, 0, 0, cw, ch);
     moonMineralBuffer = { w: cw, h: ch, data: cctx.getImageData(0, 0, cw, ch).data };
-    schedulePinsRefresh();
   };
 
   // Master Artemis 2 Mineral Color Mosaic (progressive 1K instant load -> seamless 4K upgrade)
@@ -1174,7 +1106,6 @@ function initMaterialsAndHeartMoon() {
       const cctx = c.getContext('2d');
       cctx.drawImage(img, 0, 0, cw, ch);
       moonDispBuffer = { w: cw, h: ch, data: cctx.getImageData(0, 0, cw, ch).data };
-      schedulePinsRefresh();
     }
   });
 
@@ -1252,6 +1183,7 @@ function initMaterialsAndHeartMoon() {
   };
 
   heartMoonMesh = new THREE.Mesh(geometry, nasaMaterial);
+  heartMoonMesh.receiveShadow = true;
   scene.add(heartMoonMesh);
 
   // Atmospheric Heart Glow Halo
@@ -2571,12 +2503,20 @@ function createGroundEngravingMaps(plot) {
 function createPins() {
   if (pinsGroup) {
     pinsGroup.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        if (obj.material.map) obj.material.map.dispose();
-        if (obj.material.normalMap) obj.material.normalMap.dispose();
-        if (obj.material.displacementMap) obj.material.displacementMap.dispose();
-        obj.material.dispose();
+      if (obj.geometry && (!obj.userData || !obj.userData.sharedGeometry)) obj.geometry.dispose();
+      if (obj.userData && Array.isArray(obj.userData.disposeTextures)) {
+        obj.userData.disposeTextures.forEach(t => t && t.dispose());
+      }
+      if (obj.material && (!obj.userData || !obj.userData.sharedMaterial)) {
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(m => {
+          if (!obj.userData || !obj.userData.sharedTextures) {
+            if (m.map) m.map.dispose();
+            if (m.normalMap) m.normalMap.dispose();
+            if (m.displacementMap) m.displacementMap.dispose();
+          }
+          m.dispose();
+        });
       }
     });
     scene.remove(pinsGroup);
@@ -2708,27 +2648,7 @@ function createPlotMeshGroup(plot) {
   plotGroup.userData = plot;
 
   const bounds = computeSectorBounds(parseFloat(plot.lat), parseFloat(plot.lon));
-  // Compact tangent-projected 3D mesh with smooth stone elevation & normal relief (zero edge tearing)
-  const groundGeo = createTangentPlotGeometry(bounds.lat, bounds.lon, 0.36, 0.2025, 48, 27);
-  const maps = createGroundEngravingMaps(plot);
-  const groundMat = new THREE.MeshStandardMaterial({
-    map: maps.map,
-    normalMap: maps.normalMap,
-    normalScale: new THREE.Vector2(0.85, 0.85),
-    displacementMap: maps.displacementMap,
-    displacementScale: 0.0034,
-    displacementBias: 0.0,
-    transparent: true,
-    alphaTest: 0.015,
-    depthWrite: false,
-    roughness: 0.96,
-    metalness: 0.0,
-    polygonOffset: true,
-    polygonOffsetFactor: -4,
-    polygonOffsetUnits: -4
-  });
-  const groundMesh = new THREE.Mesh(groundGeo, groundMat);
-  plotGroup.add(groundMesh);
+  lunar3D.populatePlot3DMonument(plotGroup, plot, bounds);
 
   return plotGroup;
 }
@@ -2958,19 +2878,53 @@ function onDoubleClickLand(event) {
 // ============================================================================
 // 9. Cinematic Macro-Zoom System (Ground Level Inspection)
 // ============================================================================
-// Build 3D Surface Stage (Expedition Floodlight Rigs, Spotlights, and Shimmering Gold & Silver Regolith Dust)
-function buildMacroSurfaceStage(plot, bounds, point, normal) {
-  if (macroStageGroup) {
-    scene.remove(macroStageGroup);
-    macroStageGroup.traverse(child => {
-      if (child.geometry) child.geometry.dispose();
-      if (child.material) {
-        if (child.material.map) child.material.map.dispose();
-        child.material.dispose();
+function setActiveShadowPlot(activePlotId) {
+  if (!pinsGroup) return;
+  pinsGroup.children.forEach(group => {
+    const isActive = Boolean(activePlotId && group.userData && group.userData.id === activePlotId);
+    if (group.userData) group.userData.castMacroShadow = isActive;
+    group.traverse(child => {
+      if (child.isMesh && (!child.userData || !child.userData.isHitProxy)) {
+        child.castShadow = isActive;
       }
     });
-    macroStageGroup = null;
-  }
+  });
+}
+
+function clearMacroSurfaceStage() {
+  activeMacroContext = null;
+  setOrbitLightsMacroMode(false);
+  setActiveShadowPlot(null);
+  if (!macroStageGroup) return;
+  scene.remove(macroStageGroup);
+  macroStageGroup.traverse(child => {
+    if (child.geometry && (!child.userData || !child.userData.sharedGeometry)) {
+      child.geometry.dispose();
+    }
+    if (child.userData && Array.isArray(child.userData.disposeTextures)) {
+      child.userData.disposeTextures.forEach(t => t && t.dispose());
+    }
+    if (child.material && (!child.userData || !child.userData.sharedMaterial)) {
+      const mats = Array.isArray(child.material) ? child.material : [child.material];
+      mats.forEach(m => {
+        if (!child.userData || !child.userData.sharedTextures) {
+          if (m.map) m.map.dispose();
+          if (m.normalMap) m.normalMap.dispose();
+          if (m.roughnessMap) m.roughnessMap.dispose();
+        }
+        m.dispose();
+      });
+    }
+  });
+  macroStageGroup = null;
+}
+
+// Build 3D Surface Stage (Game-Grade 3D Cratered Terrain, Dynamic Solar Shadows, and Lunar Rock Scatter)
+function buildMacroSurfaceStage(plot, bounds, point, normal) {
+  clearMacroSurfaceStage();
+  activeMacroContext = { plot, bounds, point: point.clone(), normal: normal.clone() };
+  setOrbitLightsMacroMode(true);
+  setActiveShadowPlot(plot && plot.id ? plot.id : null);
 
   macroStageGroup = new THREE.Group();
 
@@ -2980,32 +2934,44 @@ function buildMacroSurfaceStage(plot, bounds, point, normal) {
   const tangent = new THREE.Vector3().crossVectors(up, n).normalize();
   const bitangent = new THREE.Vector3().crossVectors(n, tangent).normalize();
 
-  const cellW = 0.45;
-  const cellH = 0.25;
+  // 1. Dense 3D cratered regolith terrain patch & scattered 3D basalt rocks
+  const terrainPlot = plot && plot.id
+    ? plot
+    : { id: bounds.plotId, lat: bounds.lat, lon: bounds.lon, names: '', message: '' };
+  const terrainGroup = lunar3D.buildMacroTerrainAndRocks(terrainPlot, bounds);
+  macroStageGroup.add(terrainGroup);
 
-  // 1. Uniform Raking Solar Key Light aligned with upper-right azimuth (reveals craters cleanly without cone vignette)
-  const solarDir = tangent.clone().multiplyScalar(0.72)
-    .addScaledVector(bitangent, 0.36)
-    .addScaledVector(n, 0.52)
+  // 2. Crisp Raking Lunar Sun casting real-time 2048x2048 3D shadows across terrain & stone letters
+  const solarDir = tangent.clone().multiplyScalar(0.68)
+    .addScaledVector(bitangent, 0.42)
+    .addScaledVector(n, 0.60)
     .normalize();
-  const grazingSun = new THREE.DirectionalLight(0xfff7ea, 1.35);
-  grazingSun.position.copy(point.clone().addScaledVector(solarDir, 3.0));
+  const grazingSun = new THREE.DirectionalLight(0xffffff, 3.05);
+  grazingSun.position.copy(point.clone().addScaledVector(solarDir, 1.4));
   grazingSun.target.position.copy(point);
+  grazingSun.castShadow = true;
+  grazingSun.shadow.mapSize.set(2048, 2048);
+  grazingSun.shadow.camera.left = -0.26;
+  grazingSun.shadow.camera.right = 0.26;
+  grazingSun.shadow.camera.top = 0.26;
+  grazingSun.shadow.camera.bottom = -0.26;
+  grazingSun.shadow.camera.near = 0.15;
+  grazingSun.shadow.camera.far = 3.2;
+  grazingSun.shadow.bias = -0.0007;
+  grazingSun.shadow.normalBias = 0.0052;
   macroStageGroup.add(grazingSun);
   macroStageGroup.add(grazingSun.target);
 
-  // Soft lateral regolith fill skimming from shadow side to preserve dark crevice readability
-  const lateralFill = new THREE.DirectionalLight(0x9fb4cc, 0.38);
-  const fillDir = tangent.clone().multiplyScalar(-0.70).addScaledVector(bitangent, -0.40).addScaledVector(n, 0.32).normalize();
-  lateralFill.position.copy(point.clone().addScaledVector(fillDir, 2.0));
+  // Subtle Earthshine cool bounce & lateral fill so sunlit highlights shine while crevices stay rich
+  const macroHemi = new THREE.HemisphereLight(0xdce6f5, 0x181b22, 0.22);
+  macroStageGroup.add(macroHemi);
+
+  const lateralFill = new THREE.DirectionalLight(0xaec2dc, 0.34);
+  const fillDir = tangent.clone().multiplyScalar(-0.72).addScaledVector(bitangent, -0.42).addScaledVector(n, 0.36).normalize();
+  lateralFill.position.copy(point.clone().addScaledVector(fillDir, 1.5));
   lateralFill.target.position.copy(point);
   macroStageGroup.add(lateralFill);
   macroStageGroup.add(lateralFill.target);
-
-  // Gentle ambient bounce light from sunlit surrounding highlands
-  const groundBounce = new THREE.PointLight(0xd2c4ba, 0.28, 3.0);
-  groundBounce.position.copy(point).addScaledVector(n, 0.22);
-  macroStageGroup.add(groundBounce);
 
   scene.add(macroStageGroup);
 }
@@ -3026,15 +2992,18 @@ function focusPlot(plot, instant = false) {
   const bounds = computeSectorBounds(parseFloat(plot.lat), parseFloat(plot.lon));
   renderLocalMicroGrid(bounds);
 
-  // Build the cinematic ground-level stage illumination
-  buildMacroSurfaceStage(plot, bounds, point, normal);
+  // Build the game-grade 3D cratered surface stage and directional lunar shadow illumination
+  const centerPoint = new THREE.Vector3(bounds.pos[0], bounds.pos[1], bounds.pos[2]);
+  const cNorm = getHeartSurfaceNormal(parseFloat(bounds.lat), parseFloat(bounds.lon));
+  const centerNormal = new THREE.Vector3(cNorm[0], cNorm[1], cNorm[2]).normalize();
+  buildMacroSurfaceStage(plot, bounds, centerPoint, centerNormal);
 
-  landOnPoint(point, normal, plot, instant);
+  landOnPoint(centerPoint, centerNormal, plot, instant);
 }
 
 function landOnPoint(targetPoint, normal, plot = null, instant = false) {
   controls.autoRotate = false;
-  controls.minDistance = 0.15;
+  controls.minDistance = 0.14;
   controls.maxDistance = 35.0;
 
   const tooltip = document.getElementById('plot-tooltip');
@@ -3046,18 +3015,25 @@ function landOnPoint(targetPoint, normal, plot = null, instant = false) {
   const tangent = new THREE.Vector3().crossVectors(up, n).normalize();
   const bitangent = new THREE.Vector3().crossVectors(n, tangent).normalize();
 
-  // Frame compact tangent-projected 3D sculpture cleanly clear of right HUD Love Card and bottom controls
+  // Frame 3D stone monument at ~43 deg game-camera oblique angle clear of Love Card and bottom buttons
   const hasPlotCard = Boolean(plot && plot.id);
-  const rightBias = hasPlotCard ? 0.068 : 0.0;
+  const isCompactWidth = window.innerWidth < 1150;
+  const distMul = isCompactWidth ? 1.24 : 1.04;
+  const rightBias = hasPlotCard ? (isCompactWidth ? 0.068 : 0.072) : 0.0;
 
   const targetCamPos = targetPoint.clone()
-    .add(n.clone().multiplyScalar(0.265))
-    .sub(bitangent.clone().multiplyScalar(0.172))
-    .add(tangent.clone().multiplyScalar(rightBias * 0.78));
+    .add(n.clone().multiplyScalar(0.245 * distMul))
+    .sub(bitangent.clone().multiplyScalar(0.235 * distMul))
+    .add(tangent.clone().multiplyScalar(rightBias * 0.88));
 
   const lookTarget = targetPoint.clone()
     .add(tangent.clone().multiplyScalar(rightBias))
-    .sub(bitangent.clone().multiplyScalar(0.010));
+    .sub(bitangent.clone().multiplyScalar(0.022));
+
+  // If landing on empty Moon surface (double-click), also build 3D terrain patch
+  if (!hasPlotCard && plot && plot.plotId) {
+    buildMacroSurfaceStage(null, plot, targetPoint, n);
+  }
 
   if (instant) {
     camera.position.copy(targetCamPos);
@@ -3097,10 +3073,7 @@ function resetToTopView() {
     duration: 1300
   };
 
-  if (macroStageGroup) {
-    scene.remove(macroStageGroup);
-    macroStageGroup = null;
-  }
+  clearMacroSurfaceStage();
   while (microGridGroup.children.length > 0) {
     const obj = microGridGroup.children[0];
     microGridGroup.remove(obj);
@@ -3136,10 +3109,7 @@ function resetToOrbitView() {
     duration: 1200
   };
 
-  if (macroStageGroup) {
-    scene.remove(macroStageGroup);
-    macroStageGroup = null;
-  }
+  clearMacroSurfaceStage();
   while (microGridGroup.children.length > 0) {
     const obj = microGridGroup.children[0];
     microGridGroup.remove(obj);
@@ -3298,7 +3268,8 @@ function handleOrderSubmission() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(plots));
     } catch (e) {}
 
-    // Add Ground Decal & Starlight Beacon to scene
+    // Add 3D stone monument synchronously (preloaded GLBs render immediately, missing ones hydrate automatically)
+    lunar3D.ensureTextGlyphs(newPlot.names);
     const pin = createPlotMeshGroup(newPlot);
     pinsGroup.add(pin);
     updateStats();
