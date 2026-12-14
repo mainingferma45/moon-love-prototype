@@ -1,0 +1,1371 @@
+{
+  "version": 1,
+  "font_family": "Regolith Moon Love",
+  "ttf_file": "fonts/RegolithMoonLove.ttf",
+  "cap_height": 256,
+  "space_advance": 108,
+  "default_tracking": 0,
+  "line_height_ratio": 1.22,
+  "glyphs": {
+    "А": {
+      "char": "А",
+      "codepoint": 1040,
+      "hex": "U_0410",
+      "file": "glyphs/U_0410.png",
+      "width": 279,
+      "height": 304,
+      "body_bbox": [
+        36,
+        14,
+        266,
+        269
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 269.68,
+      "advance_x": 255.16
+    },
+    "Б": {
+      "char": "Б",
+      "codepoint": 1041,
+      "hex": "U_0411",
+      "file": "glyphs/U_0411.png",
+      "width": 255,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        241,
+        272
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.83,
+      "advance_x": 233.16
+    },
+    "В": {
+      "char": "В",
+      "codepoint": 1042,
+      "hex": "U_0412",
+      "file": "glyphs/U_0412.png",
+      "width": 256,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        242,
+        270
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.73,
+      "advance_x": 234.16
+    },
+    "Г": {
+      "char": "Г",
+      "codepoint": 1043,
+      "hex": "U_0413",
+      "file": "glyphs/U_0413.png",
+      "width": 231,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        217,
+        271
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 269.88,
+      "advance_x": 206.16
+    },
+    "Д": {
+      "char": "Д",
+      "codepoint": 1044,
+      "hex": "U_0414",
+      "file": "glyphs/U_0414.png",
+      "width": 285,
+      "height": 333,
+      "body_bbox": [
+        36,
+        14,
+        271,
+        298
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 271.81,
+      "advance_x": 260.16
+    },
+    "Е": {
+      "char": "Е",
+      "codepoint": 1045,
+      "hex": "U_0415",
+      "file": "glyphs/U_0415.png",
+      "width": 243,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        229,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.73,
+      "advance_x": 221.16
+    },
+    "Ё": {
+      "char": "Ё",
+      "codepoint": 1025,
+      "hex": "U_0401",
+      "file": "glyphs/U_0401.png",
+      "width": 244,
+      "height": 356,
+      "body_bbox": [
+        36,
+        14,
+        230,
+        320
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 320.14,
+      "advance_x": 222.16
+    },
+    "Ж": {
+      "char": "Ж",
+      "codepoint": 1046,
+      "hex": "U_0416",
+      "file": "glyphs/U_0416.png",
+      "width": 367,
+      "height": 310,
+      "body_bbox": [
+        36,
+        14,
+        354,
+        275
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 272.73,
+      "advance_x": 346.16
+    },
+    "З": {
+      "char": "З",
+      "codepoint": 1047,
+      "hex": "U_0417",
+      "file": "glyphs/U_0417.png",
+      "width": 254,
+      "height": 316,
+      "body_bbox": [
+        36,
+        14,
+        240,
+        280
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 274.41,
+      "advance_x": 232.16
+    },
+    "И": {
+      "char": "И",
+      "codepoint": 1048,
+      "hex": "U_0418",
+      "file": "glyphs/U_0418.png",
+      "width": 269,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        255,
+        272
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.73,
+      "advance_x": 247.16
+    },
+    "Й": {
+      "char": "Й",
+      "codepoint": 1049,
+      "hex": "U_0419",
+      "file": "glyphs/U_0419.png",
+      "width": 271,
+      "height": 363,
+      "body_bbox": [
+        36,
+        14,
+        257,
+        327
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 326.96,
+      "advance_x": 249.16
+    },
+    "К": {
+      "char": "К",
+      "codepoint": 1050,
+      "hex": "U_041A",
+      "file": "glyphs/U_041A.png",
+      "width": 273,
+      "height": 309,
+      "body_bbox": [
+        36,
+        13,
+        259,
+        273
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 272.68,
+      "advance_x": 251.16
+    },
+    "Л": {
+      "char": "Л",
+      "codepoint": 1051,
+      "hex": "U_041B",
+      "file": "glyphs/U_041B.png",
+      "width": 284,
+      "height": 310,
+      "body_bbox": [
+        35,
+        14,
+        271,
+        274
+      ],
+      "bearing_x": 37.0,
+      "baseline_y": 272.73,
+      "advance_x": 264.16
+    },
+    "М": {
+      "char": "М",
+      "codepoint": 1052,
+      "hex": "U_041C",
+      "file": "glyphs/U_041C.png",
+      "width": 315,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        301,
+        272
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.68,
+      "advance_x": 293.16
+    },
+    "Н": {
+      "char": "Н",
+      "codepoint": 1053,
+      "hex": "U_041D",
+      "file": "glyphs/U_041D.png",
+      "width": 267,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        253,
+        272
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.68,
+      "advance_x": 245.16
+    },
+    "О": {
+      "char": "О",
+      "codepoint": 1054,
+      "hex": "U_041E",
+      "file": "glyphs/U_041E.png",
+      "width": 292,
+      "height": 315,
+      "body_bbox": [
+        36,
+        14,
+        278,
+        279
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 275.31,
+      "advance_x": 270.16
+    },
+    "П": {
+      "char": "П",
+      "codepoint": 1055,
+      "hex": "U_041F",
+      "file": "glyphs/U_041F.png",
+      "width": 266,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        252,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.73,
+      "advance_x": 244.16
+    },
+    "Р": {
+      "char": "Р",
+      "codepoint": 1056,
+      "hex": "U_0420",
+      "file": "glyphs/U_0420.png",
+      "width": 257,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        243,
+        272
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.83,
+      "advance_x": 235.16
+    },
+    "С": {
+      "char": "С",
+      "codepoint": 1057,
+      "hex": "U_0421",
+      "file": "glyphs/U_0421.png",
+      "width": 283,
+      "height": 314,
+      "body_bbox": [
+        36,
+        14,
+        269,
+        278
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 273.56,
+      "advance_x": 261.16
+    },
+    "Т": {
+      "char": "Т",
+      "codepoint": 1058,
+      "hex": "U_0422",
+      "file": "glyphs/U_0422.png",
+      "width": 263,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        249,
+        272
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 271.73,
+      "advance_x": 238.16
+    },
+    "У": {
+      "char": "У",
+      "codepoint": 1059,
+      "hex": "U_0423",
+      "file": "glyphs/U_0423.png",
+      "width": 272,
+      "height": 305,
+      "body_bbox": [
+        36,
+        14,
+        258,
+        270
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.68,
+      "advance_x": 247.16
+    },
+    "Ф": {
+      "char": "Ф",
+      "codepoint": 1060,
+      "hex": "U_0424",
+      "file": "glyphs/U_0424.png",
+      "width": 316,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        302,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.3,
+      "advance_x": 294.16
+    },
+    "Х": {
+      "char": "Х",
+      "codepoint": 1061,
+      "hex": "U_0425",
+      "file": "glyphs/U_0425.png",
+      "width": 284,
+      "height": 311,
+      "body_bbox": [
+        36,
+        14,
+        271,
+        275
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 272.68,
+      "advance_x": 263.16
+    },
+    "Ц": {
+      "char": "Ц",
+      "codepoint": 1062,
+      "hex": "U_0426",
+      "file": "glyphs/U_0426.png",
+      "width": 294,
+      "height": 360,
+      "body_bbox": [
+        36,
+        14,
+        280,
+        324
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.31,
+      "advance_x": 272.16
+    },
+    "Ч": {
+      "char": "Ч",
+      "codepoint": 1063,
+      "hex": "U_0427",
+      "file": "glyphs/U_0427.png",
+      "width": 260,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        246,
+        270
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.73,
+      "advance_x": 238.16
+    },
+    "Ш": {
+      "char": "Ш",
+      "codepoint": 1064,
+      "hex": "U_0428",
+      "file": "glyphs/U_0428.png",
+      "width": 331,
+      "height": 309,
+      "body_bbox": [
+        36,
+        14,
+        317,
+        273
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.73,
+      "advance_x": 309.16
+    },
+    "Щ": {
+      "char": "Щ",
+      "codepoint": 1065,
+      "hex": "U_0429",
+      "file": "glyphs/U_0429.png",
+      "width": 358,
+      "height": 366,
+      "body_bbox": [
+        36,
+        14,
+        344,
+        331
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 274.37,
+      "advance_x": 336.16
+    },
+    "Ъ": {
+      "char": "Ъ",
+      "codepoint": 1066,
+      "hex": "U_042A",
+      "file": "glyphs/U_042A.png",
+      "width": 306,
+      "height": 309,
+      "body_bbox": [
+        36,
+        14,
+        292,
+        273
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 272.78,
+      "advance_x": 284.16
+    },
+    "Ы": {
+      "char": "Ы",
+      "codepoint": 1067,
+      "hex": "U_042B",
+      "file": "glyphs/U_042B.png",
+      "width": 330,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        316,
+        270
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.73,
+      "advance_x": 308.16
+    },
+    "Ь": {
+      "char": "Ь",
+      "codepoint": 1068,
+      "hex": "U_042C",
+      "file": "glyphs/U_042C.png",
+      "width": 250,
+      "height": 308,
+      "body_bbox": [
+        35,
+        14,
+        236,
+        272
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 270.78,
+      "advance_x": 229.16
+    },
+    "Э": {
+      "char": "Э",
+      "codepoint": 1069,
+      "hex": "U_042D",
+      "file": "glyphs/U_042D.png",
+      "width": 280,
+      "height": 313,
+      "body_bbox": [
+        36,
+        14,
+        267,
+        277
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 274.26,
+      "advance_x": 259.16
+    },
+    "Ю": {
+      "char": "Ю",
+      "codepoint": 1070,
+      "hex": "U_042E",
+      "file": "glyphs/U_042E.png",
+      "width": 352,
+      "height": 318,
+      "body_bbox": [
+        35,
+        14,
+        338,
+        282
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 275.45,
+      "advance_x": 331.16
+    },
+    "Я": {
+      "char": "Я",
+      "codepoint": 1071,
+      "hex": "U_042F",
+      "file": "glyphs/U_042F.png",
+      "width": 267,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        253,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.68,
+      "advance_x": 245.16
+    },
+    "A": {
+      "char": "A",
+      "codepoint": 65,
+      "hex": "U_0041",
+      "file": "glyphs/U_0041.png",
+      "width": 283,
+      "height": 304,
+      "body_bbox": [
+        36,
+        14,
+        269,
+        269
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 269.73,
+      "advance_x": 258.16
+    },
+    "B": {
+      "char": "B",
+      "codepoint": 66,
+      "hex": "U_0042",
+      "file": "glyphs/U_0042.png",
+      "width": 258,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        244,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.78,
+      "advance_x": 236.16
+    },
+    "C": {
+      "char": "C",
+      "codepoint": 67,
+      "hex": "U_0043",
+      "file": "glyphs/U_0043.png",
+      "width": 280,
+      "height": 314,
+      "body_bbox": [
+        36,
+        14,
+        266,
+        278
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 273.36,
+      "advance_x": 258.16
+    },
+    "D": {
+      "char": "D",
+      "codepoint": 68,
+      "hex": "U_0044",
+      "file": "glyphs/U_0044.png",
+      "width": 274,
+      "height": 304,
+      "body_bbox": [
+        36,
+        14,
+        260,
+        268
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 269.73,
+      "advance_x": 252.16
+    },
+    "E": {
+      "char": "E",
+      "codepoint": 69,
+      "hex": "U_0045",
+      "file": "glyphs/U_0045.png",
+      "width": 242,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        228,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.78,
+      "advance_x": 220.16
+    },
+    "F": {
+      "char": "F",
+      "codepoint": 70,
+      "hex": "U_0046",
+      "file": "glyphs/U_0046.png",
+      "width": 232,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        218,
+        272
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 272.73,
+      "advance_x": 210.16
+    },
+    "G": {
+      "char": "G",
+      "codepoint": 71,
+      "hex": "U_0047",
+      "file": "glyphs/U_0047.png",
+      "width": 290,
+      "height": 315,
+      "body_bbox": [
+        36,
+        14,
+        276,
+        279
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 274.36,
+      "advance_x": 268.16
+    },
+    "H": {
+      "char": "H",
+      "codepoint": 72,
+      "hex": "U_0048",
+      "file": "glyphs/U_0048.png",
+      "width": 267,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        253,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.73,
+      "advance_x": 245.16
+    },
+    "I": {
+      "char": "I",
+      "codepoint": 73,
+      "hex": "U_0049",
+      "file": "glyphs/U_0049.png",
+      "width": 117,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        103,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 269.83,
+      "advance_x": 95.16
+    },
+    "J": {
+      "char": "J",
+      "codepoint": 74,
+      "hex": "U_004A",
+      "file": "glyphs/U_004A.png",
+      "width": 228,
+      "height": 305,
+      "body_bbox": [
+        35,
+        14,
+        214,
+        269
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 269.68,
+      "advance_x": 207.16
+    },
+    "K": {
+      "char": "K",
+      "codepoint": 75,
+      "hex": "U_004B",
+      "file": "glyphs/U_004B.png",
+      "width": 266,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        253,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.68,
+      "advance_x": 245.16
+    },
+    "L": {
+      "char": "L",
+      "codepoint": 76,
+      "hex": "U_004C",
+      "file": "glyphs/U_004C.png",
+      "width": 231,
+      "height": 303,
+      "body_bbox": [
+        36,
+        14,
+        217,
+        267
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 269.68,
+      "advance_x": 209.16
+    },
+    "M": {
+      "char": "M",
+      "codepoint": 77,
+      "hex": "U_004D",
+      "file": "glyphs/U_004D.png",
+      "width": 315,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        301,
+        273
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 272.68,
+      "advance_x": 293.16
+    },
+    "N": {
+      "char": "N",
+      "codepoint": 78,
+      "hex": "U_004E",
+      "file": "glyphs/U_004E.png",
+      "width": 267,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        254,
+        270
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.68,
+      "advance_x": 246.16
+    },
+    "O": {
+      "char": "O",
+      "codepoint": 79,
+      "hex": "U_004F",
+      "file": "glyphs/U_004F.png",
+      "width": 293,
+      "height": 314,
+      "body_bbox": [
+        36,
+        14,
+        280,
+        278
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 274.31,
+      "advance_x": 272.16
+    },
+    "P": {
+      "char": "P",
+      "codepoint": 80,
+      "hex": "U_0050",
+      "file": "glyphs/U_0050.png",
+      "width": 261,
+      "height": 305,
+      "body_bbox": [
+        36,
+        14,
+        248,
+        269
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.73,
+      "advance_x": 240.16
+    },
+    "Q": {
+      "char": "Q",
+      "codepoint": 81,
+      "hex": "U_0051",
+      "file": "glyphs/U_0051.png",
+      "width": 305,
+      "height": 330,
+      "body_bbox": [
+        36,
+        14,
+        291,
+        294
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 273.45,
+      "advance_x": 283.16
+    },
+    "R": {
+      "char": "R",
+      "codepoint": 82,
+      "hex": "U_0052",
+      "file": "glyphs/U_0052.png",
+      "width": 271,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        257,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.83,
+      "advance_x": 249.16
+    },
+    "S": {
+      "char": "S",
+      "codepoint": 83,
+      "hex": "U_0053",
+      "file": "glyphs/U_0053.png",
+      "width": 266,
+      "height": 314,
+      "body_bbox": [
+        36,
+        14,
+        252,
+        278
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 274.36,
+      "advance_x": 244.16
+    },
+    "T": {
+      "char": "T",
+      "codepoint": 84,
+      "hex": "U_0054",
+      "file": "glyphs/U_0054.png",
+      "width": 265,
+      "height": 308,
+      "body_bbox": [
+        35,
+        14,
+        251,
+        272
+      ],
+      "bearing_x": 37.0,
+      "baseline_y": 271.73,
+      "advance_x": 241.16
+    },
+    "U": {
+      "char": "U",
+      "codepoint": 85,
+      "hex": "U_0055",
+      "file": "glyphs/U_0055.png",
+      "width": 269,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        255,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.73,
+      "advance_x": 247.16
+    },
+    "V": {
+      "char": "V",
+      "codepoint": 86,
+      "hex": "U_0056",
+      "file": "glyphs/U_0056.png",
+      "width": 292,
+      "height": 307,
+      "body_bbox": [
+        35,
+        14,
+        278,
+        271
+      ],
+      "bearing_x": 37.0,
+      "baseline_y": 270.78,
+      "advance_x": 268.16
+    },
+    "W": {
+      "char": "W",
+      "codepoint": 87,
+      "hex": "U_0057",
+      "file": "glyphs/U_0057.png",
+      "width": 360,
+      "height": 309,
+      "body_bbox": [
+        35,
+        14,
+        346,
+        273
+      ],
+      "bearing_x": 37.0,
+      "baseline_y": 272.68,
+      "advance_x": 336.16
+    },
+    "X": {
+      "char": "X",
+      "codepoint": 88,
+      "hex": "U_0058",
+      "file": "glyphs/U_0058.png",
+      "width": 287,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        274,
+        270
+      ],
+      "bearing_x": 38.0,
+      "baseline_y": 270.68,
+      "advance_x": 266.16
+    },
+    "Y": {
+      "char": "Y",
+      "codepoint": 89,
+      "hex": "U_0059",
+      "file": "glyphs/U_0059.png",
+      "width": 291,
+      "height": 308,
+      "body_bbox": [
+        35,
+        14,
+        278,
+        272
+      ],
+      "bearing_x": 37.0,
+      "baseline_y": 272.73,
+      "advance_x": 268.16
+    },
+    "Z": {
+      "char": "Z",
+      "codepoint": 90,
+      "hex": "U_005A",
+      "file": "glyphs/U_005A.png",
+      "width": 260,
+      "height": 303,
+      "body_bbox": [
+        36,
+        14,
+        246,
+        268
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.68,
+      "advance_x": 238.16
+    },
+    "0": {
+      "char": "0",
+      "codepoint": 48,
+      "hex": "U_0030",
+      "file": "glyphs/U_0030.png",
+      "width": 260,
+      "height": 313,
+      "body_bbox": [
+        36,
+        14,
+        246,
+        277
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 273.45,
+      "advance_x": 238.16
+    },
+    "1": {
+      "char": "1",
+      "codepoint": 49,
+      "hex": "U_0031",
+      "file": "glyphs/U_0031.png",
+      "width": 177,
+      "height": 305,
+      "body_bbox": [
+        36,
+        14,
+        163,
+        270
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.83,
+      "advance_x": 155.16
+    },
+    "2": {
+      "char": "2",
+      "codepoint": 50,
+      "hex": "U_0032",
+      "file": "glyphs/U_0032.png",
+      "width": 249,
+      "height": 307,
+      "body_bbox": [
+        36,
+        14,
+        235,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 269.68,
+      "advance_x": 227.16
+    },
+    "3": {
+      "char": "3",
+      "codepoint": 51,
+      "hex": "U_0033",
+      "file": "glyphs/U_0033.png",
+      "width": 254,
+      "height": 313,
+      "body_bbox": [
+        36,
+        14,
+        240,
+        277
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 274.41,
+      "advance_x": 232.16
+    },
+    "4": {
+      "char": "4",
+      "codepoint": 52,
+      "hex": "U_0034",
+      "file": "glyphs/U_0034.png",
+      "width": 264,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        251,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 269.83,
+      "advance_x": 243.16
+    },
+    "5": {
+      "char": "5",
+      "codepoint": 53,
+      "hex": "U_0035",
+      "file": "glyphs/U_0035.png",
+      "width": 245,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        231,
+        272
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 270.83,
+      "advance_x": 223.16
+    },
+    "6": {
+      "char": "6",
+      "codepoint": 54,
+      "hex": "U_0036",
+      "file": "glyphs/U_0036.png",
+      "width": 258,
+      "height": 310,
+      "body_bbox": [
+        35,
+        14,
+        244,
+        275
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 273.61,
+      "advance_x": 237.16
+    },
+    "7": {
+      "char": "7",
+      "codepoint": 55,
+      "hex": "U_0037",
+      "file": "glyphs/U_0037.png",
+      "width": 236,
+      "height": 306,
+      "body_bbox": [
+        36,
+        14,
+        222,
+        271
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 271.78,
+      "advance_x": 214.16
+    },
+    "8": {
+      "char": "8",
+      "codepoint": 56,
+      "hex": "U_0038",
+      "file": "glyphs/U_0038.png",
+      "width": 257,
+      "height": 314,
+      "body_bbox": [
+        36,
+        14,
+        243,
+        278
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 273.5,
+      "advance_x": 235.16
+    },
+    "9": {
+      "char": "9",
+      "codepoint": 57,
+      "hex": "U_0039",
+      "file": "glyphs/U_0039.png",
+      "width": 252,
+      "height": 314,
+      "body_bbox": [
+        36,
+        13,
+        238,
+        278
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 272.5,
+      "advance_x": 230.16
+    },
+    "&": {
+      "char": "&",
+      "codepoint": 38,
+      "hex": "U_0026",
+      "file": "glyphs/U_0026.png",
+      "width": 280,
+      "height": 314,
+      "body_bbox": [
+        36,
+        13,
+        266,
+        278
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 273.45,
+      "advance_x": 258.16
+    },
+    ".": {
+      "char": ".",
+      "codepoint": 46,
+      "hex": "U_002E",
+      "file": "glyphs/U_002E.png",
+      "width": 129,
+      "height": 121,
+      "body_bbox": [
+        36,
+        14,
+        115,
+        85
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 85.46,
+      "advance_x": 100.76
+    },
+    ",": {
+      "char": ",",
+      "codepoint": 44,
+      "hex": "U_002C",
+      "file": "glyphs/U_002C.png",
+      "width": 129,
+      "height": 167,
+      "body_bbox": [
+        35,
+        14,
+        115,
+        132
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 84.87,
+      "advance_x": 101.76
+    },
+    "!": {
+      "char": "!",
+      "codepoint": 33,
+      "hex": "U_0021",
+      "file": "glyphs/U_0021.png",
+      "width": 126,
+      "height": 305,
+      "body_bbox": [
+        35,
+        14,
+        112,
+        269
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 269.68,
+      "advance_x": 98.76
+    },
+    "?": {
+      "char": "?",
+      "codepoint": 63,
+      "hex": "U_003F",
+      "file": "glyphs/U_003F.png",
+      "width": 222,
+      "height": 305,
+      "body_bbox": [
+        35,
+        14,
+        208,
+        269
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 269.53,
+      "advance_x": 201.16
+    },
+    "-": {
+      "char": "-",
+      "codepoint": 45,
+      "hex": "U_002D",
+      "file": "glyphs/U_002D.png",
+      "width": 248,
+      "height": 114,
+      "body_bbox": [
+        35,
+        14,
+        234,
+        78
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 161.16,
+      "advance_x": 227.16
+    },
+    ":": {
+      "char": ":",
+      "codepoint": 58,
+      "hex": "U_003A",
+      "file": "glyphs/U_003A.png",
+      "width": 126,
+      "height": 240,
+      "body_bbox": [
+        36,
+        14,
+        112,
+        204
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 224.06,
+      "advance_x": 97.76
+    },
+    "«": {
+      "char": "«",
+      "codepoint": 171,
+      "hex": "U_00AB",
+      "file": "glyphs/U_00AB.png",
+      "width": 268,
+      "height": 225,
+      "body_bbox": [
+        35,
+        14,
+        254,
+        189
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 216.75,
+      "advance_x": 238.2
+    },
+    "»": {
+      "char": "»",
+      "codepoint": 187,
+      "hex": "U_00BB",
+      "file": "glyphs/U_00BB.png",
+      "width": 268,
+      "height": 225,
+      "body_bbox": [
+        35,
+        14,
+        254,
+        190
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 217.75,
+      "advance_x": 238.2
+    },
+    "(": {
+      "char": "(",
+      "codepoint": 40,
+      "hex": "U_0028",
+      "file": "glyphs/U_0028.png",
+      "width": 144,
+      "height": 308,
+      "body_bbox": [
+        36,
+        14,
+        130,
+        273
+      ],
+      "bearing_x": 36.0,
+      "baseline_y": 266.12,
+      "advance_x": 113.2
+    },
+    ")": {
+      "char": ")",
+      "codepoint": 41,
+      "hex": "U_0029",
+      "file": "glyphs/U_0029.png",
+      "width": 140,
+      "height": 308,
+      "body_bbox": [
+        35,
+        14,
+        126,
+        272
+      ],
+      "bearing_x": 35.0,
+      "baseline_y": 266.39,
+      "advance_x": 110.2
+    }
+  }
+}

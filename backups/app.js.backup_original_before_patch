@@ -1,0 +1,2114 @@
+import * as THREE from './libs/three.module.js';
+import { OrbitControls } from './libs/OrbitControls.js';
+
+// ============================================================================
+// 1. Gabriel Taubin 3D Algebraic Heart Surface (Approved & Fixed)
+// ============================================================================
+// F(x, y, z) = (x^2 + 2.25 z^2 + y^2 - 1)^3 - x^2 y^3 - 0.1125 z^2 y^3 = 0
+const Y0_TAUBIN = 0.15;
+const HEART_SCALE = 3.8;
+const STORAGE_KEY = 'moon_of_love_plots_v15';
+
+// CADASTRAL SECTOR GRID CONSTANTS
+const TOTAL_ROWS = 1000;
+const TOTAL_COLS = 1000;
+const TOTAL_PLOTS = TOTAL_ROWS * TOTAL_COLS;
+const LAT_MIN = -80.0;
+const LAT_MAX = 80.0;
+const LON_MIN = -180.0;
+const LON_MAX = 180.0;
+const SECTOR_D_LAT = 4.0; // 4 degrees latitude per visible sector
+const SECTOR_D_LON = 8.0; // 8 degrees longitude per visible sector
+
+function F_taubin(x, y, z) {
+  const a = x * x + 2.25 * z * z + y * y - 1.0;
+  const y3 = y * y * y;
+  return a * a * a - x * x * y3 - 0.1125 * z * z * y3;
+}
+
+// Ray-intersection from center (0, Y0_TAUBIN, 0)
+function getTaubinSurfacePoint(dx, dy, dz) {
+  let r_lo = 0.0, r_hi = 2.5;
+  for (let step = 0; step < 20; step++) {
+    const mid = 0.5 * (r_lo + r_hi);
+    if (F_taubin(dx * mid, Y0_TAUBIN + dy * mid, dz * mid) < 0) {
+      r_lo = mid;
+    } else {
+      r_hi = mid;
+    }
+  }
+  const r = 0.5 * (r_lo + r_hi);
+  return [dx * r, Y0_TAUBIN + dy * r, dz * r];
+}
+
+// Exact analytic surface normal with smooth bottom tip blending
+function getTaubinNormal(x, y, z) {
+  const val = x * x + 2.25 * z * z + y * y - 1.0;
+  const val2 = val * val;
+  const y2 = y * y;
+  const y3 = y2 * y;
+  let nx = 6.0 * val2 * x - 2.0 * x * y3;
+  let ny = 6.0 * val2 * y - 3.0 * x * x * y2 - 0.3375 * z * z * y2;
+  let nz = 13.5 * val2 * z - 0.225 * z * y3;
+  const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+  if (len > 0.00001) {
+    nx /= len; ny /= len; nz /= len;
+  } else {
+    nx = 0; ny = 1; nz = 0;
+  }
+
+  // Smooth blending near bottom tip
+  if (y < -0.5) {
+    const rx = x;
+    const ry = y - Y0_TAUBIN;
+    const rz = z;
+    const rlen = Math.sqrt(rx * rx + ry * ry + rz * rz);
+    const rdx = rx / rlen;
+    const rdy = ry / rlen;
+    const rdz = rz / rlen;
+
+    const blend = Math.min(1.0, (-0.5 - y) / 0.45) * 0.45;
+    nx = nx * (1.0 - blend) + rdx * blend;
+    ny = ny * (1.0 - blend) + rdy * blend;
+    nz = nz * (1.0 - blend) + rdz * blend;
+    const fl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+    nx /= fl; ny /= fl; nz /= fl;
+  }
+
+  return [nx, ny, nz];
+}
+
+// Convert Lunar Latitude/Longitude to exact 3D coordinates on the Heart-Moon
+function getHeartSurfacePoint(latDeg, lonDeg, scale = HEART_SCALE) {
+  const latRad = latDeg * (Math.PI / 180);
+  const lonRad = lonDeg * (Math.PI / 180);
+  const cosLat = Math.cos(latRad);
+  const sx = cosLat * Math.sin(lonRad);
+  const sy = Math.sin(latRad);
+  const sz = cosLat * Math.cos(lonRad);
+
+  const [hx, hy, hz] = getTaubinSurfacePoint(sx, sy, sz);
+  return [hx * scale, (hy - Y0_TAUBIN) * scale, hz * scale];
+}
+
+function getHeartSurfaceNormal(latDeg, lonDeg) {
+  const latRad = latDeg * (Math.PI / 180);
+  const lonRad = lonDeg * (Math.PI / 180);
+  const cosLat = Math.cos(latRad);
+  const sx = cosLat * Math.sin(lonRad);
+  const sy = Math.sin(latRad);
+  const sz = cosLat * Math.cos(lonRad);
+
+  const [hx, hy, hz] = getTaubinSurfacePoint(sx, sy, sz);
+  return getTaubinNormal(hx, hy, hz);
+}
+
+// ============================================================================
+// 2. 1,000,000 Cadastral Plot Mathematics & Cell Boundary Calibration
+// ============================================================================
+function computeSectorBounds(lat, lon) {
+  const row = Math.floor((lat - LAT_MIN) / SECTOR_D_LAT);
+  const col = Math.floor((lon - LON_MIN) / SECTOR_D_LON);
+
+  const lat0 = LAT_MIN + row * SECTOR_D_LAT;
+  const lat1 = lat0 + SECTOR_D_LAT;
+  const lon0 = LON_MIN + col * SECTOR_D_LON;
+  const lon1 = lon0 + SECTOR_D_LON;
+
+  const centerLat = 0.5 * (lat0 + lat1);
+  const centerLon = 0.5 * (lon0 + lon1);
+
+  // Exact 4 corner 3D points of this sector on the lunar rock
+  const pBL = getHeartSurfacePoint(lat0, lon0);
+  const pBR = getHeartSurfacePoint(lat0, lon1);
+  const pTR = getHeartSurfacePoint(lat1, lon1);
+  const pTL = getHeartSurfacePoint(lat1, lon0);
+  const pCenter = getHeartSurfacePoint(centerLat, centerLon);
+
+  const plotNum = Math.abs(row * 1000 + col + 1);
+  const quadId = centerLat >= 0
+    ? (centerLon >= 0 ? 'AMORE' : 'CUPID')
+    : (centerLon >= 0 ? 'VENUS' : 'AURA');
+  const plotId = `SEC-${quadId.substring(0, 2)}-${String(plotNum).padStart(7, '0')}`;
+
+  return {
+    plotId,
+    row,
+    col,
+    quadrant: `SECTOR-${quadId}`,
+    lat: centerLat.toFixed(2),
+    lon: centerLon.toFixed(2),
+    lat0, lat1, lon0, lon1,
+    corners: [pBL, pBR, pTR, pTL],
+    pos: pCenter
+  };
+}
+
+function computeParcel3x3Bounds(lat, lon) {
+  const row = Math.floor((lat - LAT_MIN) / SECTOR_D_LAT);
+  const col = Math.floor((lon - LON_MIN) / SECTOR_D_LON);
+
+  const lat0 = LAT_MIN + (row - 1) * SECTOR_D_LAT;
+  const lat1 = LAT_MIN + (row + 2) * SECTOR_D_LAT;
+  const lon0 = LON_MIN + (col - 1) * SECTOR_D_LON;
+  const lon1 = LON_MIN + (col + 2) * SECTOR_D_LON;
+
+  const centerLat = 0.5 * (lat0 + lat1);
+  const centerLon = 0.5 * (lon0 + lon1);
+  const pCenter = getHeartSurfacePoint(centerLat, centerLon);
+
+  return {
+    row,
+    col,
+    lat0,
+    lat1,
+    lon0,
+    lon1,
+    centerLat,
+    centerLon,
+    pos: pCenter
+  };
+}
+
+function calculateCoordsFromPoint(point) {
+  const hx = point.x / HEART_SCALE;
+  const hy = point.y / HEART_SCALE + Y0_TAUBIN;
+  const hz = point.z / HEART_SCALE;
+
+  const rx = hx;
+  const ry = hy - Y0_TAUBIN;
+  const rz = hz;
+  const rl = Math.sqrt(rx * rx + ry * ry + rz * rz);
+  const dx = rx / rl;
+  const dy = ry / rl;
+  const dz = rz / rl;
+
+  const lat = Math.asin(Math.max(-1.0, Math.min(1.0, dy))) * (180 / Math.PI);
+  let lon = Math.atan2(dx, dz) * (180 / Math.PI);
+  if (lon < -180) lon += 360;
+  if (lon > 180) lon -= 360;
+
+  return computeSectorBounds(lat, lon);
+}
+
+function generateRandomCoords() {
+  const lat = Math.random() * 140 - 70;
+  const lon = Math.random() * 350 - 175;
+  return computeSectorBounds(lat, lon);
+}
+
+// Spherified Cube Mesh Generator (No pole singularities, uniform quads, seamless UVs)
+function createHeartGeometry(subdiv = 36, scale = HEART_SCALE) {
+  const faces = [
+    { n: [0, 0, 1], u: [0, 1, 0], r: [1, 0, 0] },   // +Z (front)
+    { n: [0, 0, -1], u: [0, 1, 0], r: [-1, 0, 0] }, // -Z (back)
+    { n: [1, 0, 0], u: [0, 1, 0], r: [0, 0, -1] },  // +X (right)
+    { n: [-1, 0, 0], u: [0, 1, 0], r: [0, 0, 1] },  // -X (left)
+    { n: [0, 1, 0], u: [0, 0, -1], r: [1, 0, 0] },  // +Y (top)
+    { n: [0, -1, 0], u: [0, 0, 1], r: [1, 0, 0] }   // -Y (bottom)
+  ];
+
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+
+  let vertCount = 0;
+
+  for (const face of faces) {
+    for (let j = 0; j < subdiv; j++) {
+      const v0_f = (j / subdiv) * 2.0 - 1.0;
+      const v1_f = ((j + 1) / subdiv) * 2.0 - 1.0;
+
+      for (let i = 0; i < subdiv; i++) {
+        const u0_f = (i / subdiv) * 2.0 - 1.0;
+        const u1_f = ((i + 1) / subdiv) * 2.0 - 1.0;
+
+        const quadCorners = [
+          [u0_f, v0_f], // 0: Bottom-Left
+          [u1_f, v0_f], // 1: Bottom-Right
+          [u0_f, v1_f], // 2: Top-Left
+          [u1_f, v1_f]  // 3: Top-Right
+        ];
+
+        const pts = [];
+        const nms = [];
+        const uvsArr = [];
+
+        let poleCornerIdx = -1;
+        for (let k = 0; k < 4; k++) {
+          const [uc, vc] = quadCorners[k];
+          const cx = face.n[0] + face.r[0] * uc + face.u[0] * vc;
+          const cy = face.n[1] + face.r[1] * uc + face.u[1] * vc;
+          const cz = face.n[2] + face.r[2] * uc + face.u[2] * vc;
+
+          const invLen = 1.0 / Math.sqrt(cx * cx + cy * cy + cz * cz);
+          const sx = cx * invLen;
+          const sy = cy * invLen;
+          const sz = cz * invLen;
+
+          const [hx, hy, hz] = getTaubinSurfacePoint(sx, sy, sz);
+          const [nx, ny, nz] = getTaubinNormal(hx, hy, hz);
+
+          // Spherical mapping matching prime meridian on +Z, aligned with exact cadastral geometry:
+          const rx = hx;
+          const ry = hy - Y0_TAUBIN;
+          const rz = hz;
+          const rl = Math.sqrt(rx * rx + ry * ry + rz * rz);
+          const dx = rx / Math.max(0.0001, rl);
+          const dy = ry / Math.max(0.0001, rl);
+          const dz = rz / Math.max(0.0001, rl);
+
+          const r_xz = Math.sqrt(dx * dx + dz * dz);
+          let u, v;
+          if (r_xz < 0.0005) {
+            poleCornerIdx = k;
+            u = 0.0;
+            v = dy > 0 ? 1.0 : 0.0;
+          } else {
+            u = (Math.atan2(dx, dz) / (2.0 * Math.PI) + 0.5) % 1.0;
+            if (u < 0) u += 1.0;
+            v = Math.asin(Math.max(-1.0, Math.min(1.0, dy))) / Math.PI + 0.5;
+          }
+
+          pts.push([hx * scale, (hy - Y0_TAUBIN) * scale, hz * scale]);
+          nms.push([nx, ny, nz]);
+          uvsArr.push([u, v]);
+        }
+
+        // If a corner is at the exact pole, blend its u from the other 3 corners of this quad
+        if (poleCornerIdx >= 0) {
+          const otherUs = [];
+          for (let k = 0; k < 4; k++) {
+            if (k !== poleCornerIdx) otherUs.push(uvsArr[k][0]);
+          }
+          if (Math.max(...otherUs) - Math.min(...otherUs) > 0.5) {
+            for (let k = 0; k < otherUs.length; k++) {
+              if (otherUs[k] < 0.5) otherUs[k] += 1.0;
+            }
+          }
+          let avgU = (otherUs[0] + otherUs[1] + otherUs[2]) / 3.0;
+          if (avgU >= 1.0) avgU -= 1.0;
+          uvsArr[poleCornerIdx][0] = avgU;
+        }
+
+        // Seam fix on back face and antimeridian crossing
+        const uVals = [uvsArr[0][0], uvsArr[1][0], uvsArr[2][0], uvsArr[3][0]];
+        if (Math.max(...uVals) - Math.min(...uVals) > 0.5) {
+          for (const uv of uvsArr) {
+            if (uv[0] < 0.5) uv[0] += 1.0;
+          }
+        }
+
+        // 2 Triangles: (0, 1, 2) and (1, 3, 2)
+        const quadIdxs = [0, 1, 2, 1, 3, 2];
+        for (const idx of quadIdxs) {
+          positions.push(...pts[idx]);
+          normals.push(...nms[idx]);
+          uvs.push(...uvsArr[idx]);
+          indices.push(vertCount++);
+        }
+      }
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+
+  return geometry;
+}
+
+// ============================================================================
+// 3. Default Seed Plots & Storage
+// ============================================================================
+const DEFAULT_PLOTS = [
+  {
+    id: 'SEC-LV-0000001',
+    names: 'Я тебя люблю',
+    message: 'Вечное каменное признание на поверхности Луны.',
+    lat: '2.0',
+    lon: '0.0',
+    date: '2026-02-14',
+    style: 'gold'
+  },
+  {
+    id: 'SEC-AM-0588563',
+    names: 'Алексей & Мария',
+    message: 'Наша любовь ярче всех звезд галактики.',
+    lat: '5.0',
+    lon: '15.0',
+    date: '2026-03-08',
+    style: 'gold'
+  },
+  {
+    id: 'SEC-CU-0653406',
+    names: 'Данил & Катя',
+    message: 'Вместе навсегда в бесконечной вселенной.',
+    lat: '-8.0',
+    lon: '20.0',
+    date: '2026-04-12',
+    style: 'silver'
+  },
+  {
+    id: 'SEC-VE-0387635',
+    names: 'Сергей & Анна',
+    message: 'Гравировка в лунном базальте на миллиарды лет.',
+    lat: '-4.0',
+    lon: '-25.0',
+    date: '2026-05-01',
+    style: 'gold'
+  },
+  {
+    id: 'SEC-AU-0346406',
+    names: 'Максим & Елена',
+    message: 'Космическое счастье и бесконечная любовь.',
+    lat: '10.0',
+    lon: '-15.0',
+    date: '2026-06-12',
+    style: 'silver'
+  }
+];
+
+let plots = [];
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    DEFAULT_PLOTS.forEach(dp => {
+      if (!parsed.some(p => p.id === dp.id)) {
+        parsed.push(dp);
+      }
+    });
+    plots = parsed;
+  } else {
+    plots = DEFAULT_PLOTS.slice();
+  }
+} catch (e) {
+  plots = DEFAULT_PLOTS.slice();
+}
+
+// Ensure accurate 3D surface points and sector bounds for all plots
+plots.forEach(plot => {
+  const bounds = computeSectorBounds(parseFloat(plot.lat), parseFloat(plot.lon));
+  if (!plot.id) plot.id = bounds.plotId;
+  plot.pos = bounds.pos;
+  plot.corners = bounds.corners;
+  plot.row = bounds.row;
+  plot.col = bounds.col;
+});
+
+// ============================================================================
+// 4. Scene & 3D Master Surface Setup
+// ============================================================================
+let scene, camera, renderer, controls;
+let heartMoonMesh, pinsGroup, gridLinesGroup, microGridGroup, selectionMarker;
+let activeCellBorder = null;
+let isSelectingPlot = false;
+let selectedCoordinates = null;
+let currentCameraTarget = null;
+let activePlotForCard = null;
+let isGridVisible = false;
+let currentZoomMode = 'orbit'; // 'orbit' | 'macro' | 'top'
+
+// Planet Earth in celestial background
+let earthGroup, earthMesh, earthCloudsMesh;
+
+// Dynamic macro stage elements (Rover tracks & surface lighting)
+let macroStageGroup = null;
+let groundSpotLight = null;
+let haloMesh = null;
+
+// Preload authentic monolithic stone monument textures
+const MONUMENT_REV = 'v17';
+const stoneMonumentImages = {
+  'SEC-LV-0000001': new Image(),
+  'SEC-AM-0588563': new Image(),
+  'SEC-CU-0653406': new Image(),
+  'SEC-VE-0387635': new Image(),
+  'SEC-AU-0346406': new Image()
+};
+stoneMonumentImages['SEC-LV-0000001'].src = 'assembled_ya_tebya_lyublyu.png?v=' + MONUMENT_REV;
+stoneMonumentImages['SEC-AM-0588563'].src = 'assembled_alexey_maria.png?v=' + MONUMENT_REV;
+stoneMonumentImages['SEC-CU-0653406'].src = 'assembled_danil_katya.png?v=' + MONUMENT_REV;
+stoneMonumentImages['SEC-VE-0387635'].src = 'assembled_sergey_anna.png?v=' + MONUMENT_REV;
+stoneMonumentImages['SEC-AU-0346406'].src = 'assembled_maxim_elena.png?v=' + MONUMENT_REV;
+
+function updatePlotDecal(plotId) {
+  if (!pinsGroup) return;
+  pinsGroup.children.forEach(group => {
+    if (group.userData && group.userData.id === plotId) {
+      const mesh = group.children.find(c => c.isMesh && c.geometry && c.geometry.attributes && c.geometry.attributes.uv);
+      if (mesh && mesh.material) {
+        if (mesh.material.map) mesh.material.map.dispose();
+        mesh.material.map = createGroundEngravingTexture(group.userData);
+        mesh.material.needsUpdate = true;
+      }
+    }
+  });
+}
+
+for (const [plotId, img] of Object.entries(stoneMonumentImages)) {
+  img.onload = () => {
+    updatePlotDecal(plotId);
+  };
+}
+
+// Stone font manifest and dynamic glyph image cache
+let stoneFontManifest = null;
+const stoneGlyphImages = {};
+
+fetch('vector_stone_font/manifest.json')
+  .then(res => res.json())
+  .then(data => {
+    stoneFontManifest = data;
+    for (const [ch, info] of Object.entries(data.glyphs)) {
+      const img = new Image();
+      img.src = 'vector_stone_font/' + info.file;
+      img.onload = () => {
+        if (typeof createPins === 'function') createPins();
+      };
+      stoneGlyphImages[ch] = img;
+    }
+  })
+  .catch(err => console.warn('Could not load stone font manifest:', err));
+
+// Moon Material
+let nasaMaterial;
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+function initScene() {
+  const container = document.getElementById('canvas-container');
+
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0a0b10, 0.012);
+
+  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.01, 1000);
+  camera.position.set(0, 0, 16);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+  container.appendChild(renderer.domElement);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.minDistance = 5.0;
+  controls.maxDistance = 35.0;
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = -0.45;
+
+  setupLighting();
+  createStarfield();
+  createPlanetEarth();
+  initMaterialsAndHeartMoon();
+  createSectorGrid();
+  createPins();
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      createPins();
+    });
+  }
+  setupEventListeners();
+
+  animate();
+  updateStats();
+
+  // Handle URL deep links (e.g. ?plot=SEC-AM-#0588438 or ?grid=1)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('grid') === '1') {
+    toggleSectorGrid();
+  }
+  if (urlParams.get('view') === 'top') {
+    setTimeout(resetToTopView, 150);
+  } else if (urlParams.get('view') === 'macro') {
+    setTimeout(focusRandomPlot, 250);
+  } else if (urlParams.get('view') === 'back') {
+    camera.position.set(0, 0, -16);
+    camera.lookAt(0, 0, 0);
+    controls.target.set(0, 0, 0);
+  }
+  const targetPlotId = urlParams.get('plot');
+  if (targetPlotId) {
+    const foundPlot = plots.find(p => p.id === targetPlotId || p.id.includes(targetPlotId));
+    if (foundPlot) {
+      const isInstant = urlParams.get('instant') === '1';
+      if (isInstant) {
+        showLoveCard(foundPlot);
+        focusPlot(foundPlot, true);
+      } else {
+        setTimeout(() => {
+          showLoveCard(foundPlot);
+          focusPlot(foundPlot);
+        }, 200);
+      }
+    }
+  }
+}
+
+function setupLighting() {
+  // Balanced ambient & hemisphere lighting preserving crater contrast and preventing highlight washout
+  const hemiLight = new THREE.HemisphereLight(0xe8f0fc, 0x181a24, 0.32);
+  scene.add(hemiLight);
+
+  const ambientLight = new THREE.AmbientLight(0xd0d8e6, 0.22);
+  scene.add(ambientLight);
+
+  // Grazing key light for front hemisphere: produces deep shadows in craters
+  const frontKeyLight = new THREE.DirectionalLight(0xfffaee, 1.65);
+  frontKeyLight.position.set(34, 12, 24);
+  scene.add(frontKeyLight);
+
+  const frontFillLight = new THREE.DirectionalLight(0x98b4d8, 0.55);
+  frontFillLight.position.set(-28, -10, 22);
+  scene.add(frontFillLight);
+
+  // Grazing raking lights for back hemisphere: ensures farside is well lit with sharp crater relief and no blowout
+  const backKeyLight = new THREE.DirectionalLight(0xf0f5ff, 1.45);
+  backKeyLight.position.set(-36, 12, -22);
+  scene.add(backKeyLight);
+
+  const backFillLight = new THREE.DirectionalLight(0x90a8c8, 0.45);
+  backFillLight.position.set(30, -12, -26);
+  scene.add(backFillLight);
+
+  // Top lighting for upper lobes and cleft
+  const topCrownLight = new THREE.DirectionalLight(0xffffff, 0.90);
+  topCrownLight.position.set(0, 30, 6);
+  topCrownLight.target.position.set(0, 0, 0);
+  scene.add(topCrownLight);
+  scene.add(topCrownLight.target);
+
+  // Bottom tip fill
+  const bottomLight = new THREE.DirectionalLight(0x9eb2cc, 0.50);
+  bottomLight.position.set(0, -28, 0);
+  scene.add(bottomLight);
+}
+
+function createStarfield() {
+  const starCount = 3800;
+  const starGeo = new THREE.BufferGeometry();
+  const positions = new Float32Array(starCount * 3);
+  const colors = new Float32Array(starCount * 3);
+
+  // Circular star texture with sharp core and smooth glow falloff
+  const starCanvas = document.createElement('canvas');
+  starCanvas.width = 64;
+  starCanvas.height = 64;
+  const sCtx = starCanvas.getContext('2d');
+  const grad = sCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  grad.addColorStop(0.15, 'rgba(255, 255, 255, 0.9)');
+  grad.addColorStop(0.4, 'rgba(220, 235, 255, 0.45)');
+  grad.addColorStop(0.8, 'rgba(160, 200, 255, 0.12)');
+  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  sCtx.fillStyle = grad;
+  sCtx.beginPath();
+  sCtx.arc(32, 32, 32, 0, Math.PI * 2);
+  sCtx.fill();
+  const starTexture = new THREE.CanvasTexture(starCanvas);
+
+  // Authentic spectral class color definitions (Planckian temperatures)
+  // O/B: Ice-blue, A: Pure white, F/G: Light yellow-cream, K: Warm amber, M: Red dwarf
+  const spectralPalette = [
+    [0.72, 0.85, 1.0],  // O/B
+    [0.95, 0.98, 1.0],  // A
+    [1.0, 0.96, 0.88],  // F/G
+    [1.0, 0.82, 0.62],  // K
+    [1.0, 0.68, 0.52]   // M
+  ];
+
+  // Galactic plane orientation: tilted by 62 degrees relative to Y axis
+  const cosTilt = Math.cos(62 * Math.PI / 180);
+  const sinTilt = Math.sin(62 * Math.PI / 180);
+
+  for (let i = 0; i < starCount; i++) {
+    const isMilkyWay = i < 2400;
+    const radius = 190 + Math.random() * 220;
+
+    let px, py, pz;
+    if (isMilkyWay) {
+      // Clustered along galactic disc with Gaussian elevation falloff
+      const theta = Math.random() * Math.PI * 2;
+      const discWidth = (Math.random() - 0.5) * 0.28 + (Math.random() - 0.5) * 0.28;
+      const lx = Math.cos(theta);
+      const ly = discWidth;
+      const lz = Math.sin(theta);
+      const len = Math.sqrt(lx * lx + ly * ly + lz * lz);
+      // Rotate by galactic tilt
+      const rx = lx / len;
+      const ry = (ly * cosTilt - lz * sinTilt) / len;
+      const rz = (ly * sinTilt + lz * cosTilt) / len;
+      px = rx * radius;
+      py = ry * radius;
+      pz = rz * radius;
+    } else {
+      // Isotropic celestial field
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(Math.random() * 2 - 1);
+      px = radius * Math.sin(phi) * Math.cos(theta);
+      py = radius * Math.sin(phi) * Math.sin(theta);
+      pz = radius * Math.cos(phi);
+    }
+
+    positions[i * 3] = px;
+    positions[i * 3 + 1] = py;
+    positions[i * 3 + 2] = pz;
+
+    // Pick spectral class based on authentic stellar population frequency
+    const rPick = Math.random();
+    let sc = spectralPalette[1]; // A (default white)
+    if (rPick < 0.12) sc = spectralPalette[0];      // O/B
+    else if (rPick < 0.38) sc = spectralPalette[1]; // A
+    else if (rPick < 0.78) sc = spectralPalette[2]; // F/G
+    else if (rPick < 0.92) sc = spectralPalette[3]; // K
+    else sc = spectralPalette[4];                   // M
+
+    // Subtle magnitude dimming variation
+    const mag = 0.55 + Math.random() * 0.45;
+    colors[i * 3] = sc[0] * mag;
+    colors[i * 3 + 1] = sc[1] * mag;
+    colors[i * 3 + 2] = sc[2] * mag;
+  }
+
+  starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const starMat = new THREE.PointsMaterial({
+    size: 2.2,
+    map: starTexture,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.95,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+
+  const stars = new THREE.Points(starGeo, starMat);
+  scene.add(stars);
+
+  // Bright Anchor Navigation Stars with subtle 4-point cross diffraction spikes
+  createAnchorStars();
+}
+
+function createAnchorStars() {
+  const spikeCanvas = document.createElement('canvas');
+  spikeCanvas.width = 64;
+  spikeCanvas.height = 64;
+  const ctx = spikeCanvas.getContext('2d');
+
+  // Radial core
+  const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 14);
+  g.addColorStop(0, 'rgba(255, 255, 255, 1.0)');
+  g.addColorStop(0.3, 'rgba(235, 245, 255, 0.8)');
+  g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(32, 32, 14, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle 4-point diffraction spike lines
+  ctx.strokeStyle = 'rgba(220, 240, 255, 0.45)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(32, 2); ctx.lineTo(32, 62);
+  ctx.moveTo(2, 32); ctx.lineTo(62, 32);
+  ctx.stroke();
+
+  const spikeTex = new THREE.CanvasTexture(spikeCanvas);
+  const count = 75;
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3);
+  const col = new Float32Array(count * 3);
+
+  for (let i = 0; i < count; i++) {
+    const r = 210 + Math.random() * 150;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(Math.random() * 2 - 1);
+    pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+    pos[i * 3 + 2] = r * Math.cos(phi);
+
+    const cPick = Math.random();
+    if (cPick > 0.6) {
+      col[i * 3] = 0.85; col[i * 3 + 1] = 0.95; col[i * 3 + 2] = 1.0;
+    } else if (cPick > 0.3) {
+      col[i * 3] = 1.0; col[i * 3 + 1] = 0.95; col[i * 3 + 2] = 0.88;
+    } else {
+      col[i * 3] = 1.0; col[i * 3 + 1] = 0.78; col[i * 3 + 2] = 0.55;
+    }
+  }
+
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+  const mat = new THREE.PointsMaterial({
+    size: 5.2,
+    map: spikeTex,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.92,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    fog: false
+  });
+
+  const anchorStars = new THREE.Points(geo, mat);
+  scene.add(anchorStars);
+}
+
+// Distant Photorealistic Planet Earth in Celestial Sky
+function createPlanetEarth() {
+  earthGroup = new THREE.Group();
+  earthGroup.position.set(33, 13, -65);
+
+  const textureLoader = new THREE.TextureLoader();
+
+  // Load 4K photorealistic textures
+  const dayMap = textureLoader.load('textures/earth_hd/earth_day_4k.jpg');
+  dayMap.colorSpace = THREE.SRGBColorSpace;
+
+  const nightMap = textureLoader.load('textures/earth_hd/earth_night_4k.jpg');
+  nightMap.colorSpace = THREE.SRGBColorSpace;
+
+  const roughnessMap = textureLoader.load('textures/earth_hd/earth_roughness_4k.jpg');
+
+  const cloudsMap = textureLoader.load('textures/earth_hd/earth_clouds_smooth_4k.png');
+
+  const sunWorldDir = new THREE.Vector3(40, 20, 45).normalize();
+
+  // 1. Earth Surface PBR Shader (Daylight + Ocean Soft Sheen + Cosmic Deep Black Night)
+  const earthGeo = new THREE.SphereGeometry(7.2, 128, 128);
+  const earthMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uDayMap: { value: dayMap },
+      uRoughnessMap: { value: roughnessMap },
+      uSunDirWorld: { value: sunWorldDir }
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec3 vSunDirView;
+      varying vec2 vUv;
+      uniform vec3 uSunDirWorld;
+
+      void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vViewPosition = -mvPosition.xyz;
+        vSunDirView = normalize((viewMatrix * vec4(uSunDirWorld, 0.0)).xyz);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uDayMap;
+      uniform sampler2D uRoughnessMap;
+
+      varying vec3 vNormal;
+      varying vec3 vViewPosition;
+      varying vec3 vSunDirView;
+      varying vec2 vUv;
+
+      void main() {
+        vec3 normal = normalize(vNormal);
+        vec3 viewDir = normalize(vViewPosition);
+        vec3 sunDir = normalize(vSunDirView);
+
+        vec3 dayColor = texture2D(uDayMap, vUv).rgb;
+        float roughness = texture2D(uRoughnessMap, vUv).r;
+
+        float nDotL = dot(normal, sunDir);
+
+        // Day illumination: smooth physical cosine falloff
+        float dayFactor = smoothstep(-0.02, 0.20, nDotL);
+
+        // Soft ocean sheen: only on water (roughness < 0.85)
+        float isWater = smoothstep(0.92, 0.70, roughness);
+        vec3 halfVec = normalize(sunDir + viewDir);
+        float nDotH = max(0.0, dot(normal, halfVec));
+        float specTerm = pow(nDotH, 32.0) * 0.30 * isWater * smoothstep(0.0, 0.15, nDotL);
+        vec3 oceanGlint = vec3(0.85, 0.94, 1.0) * specTerm;
+
+        vec3 dayLit = dayColor * (0.01 + 1.25 * max(0.0, nDotL)) + oceanGlint;
+
+        // Clean, deep cosmic black on night crescent (no noisy flickering speckles)
+        vec3 finalColor = dayLit * dayFactor;
+        gl_FragColor = vec4(finalColor, 1.0);
+      }
+    `,
+    fog: false
+  });
+  earthMesh = new THREE.Mesh(earthGeo, earthMat);
+  earthMesh.rotation.z = 23.4 * (Math.PI / 180); // Earth axial tilt
+  earthMesh.rotation.y = -0.55;
+  earthGroup.add(earthMesh);
+
+  // 2. High-Resolution Dynamic Clouds Layer (Smooth, non-granular cloud deck with soft feathering)
+  const cloudsGeo = new THREE.SphereGeometry(7.222, 128, 128);
+  const cloudsMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uCloudsMap: { value: cloudsMap },
+      uSunDirWorld: { value: sunWorldDir }
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vSunDirView;
+      varying vec2 vUv;
+      uniform vec3 uSunDirWorld;
+
+      void main() {
+        vUv = uv;
+        vNormal = normalize(normalMatrix * normal);
+        vSunDirView = normalize((viewMatrix * vec4(uSunDirWorld, 0.0)).xyz);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uCloudsMap;
+      varying vec3 vNormal;
+      varying vec3 vSunDirView;
+      varying vec2 vUv;
+
+      void main() {
+        vec3 normal = normalize(vNormal);
+        vec3 sunDir = normalize(vSunDirView);
+        vec4 cloudSample = texture2D(uCloudsMap, vUv);
+
+        float nDotL = dot(normal, sunDir);
+        float light = 1.20 * max(0.0, nDotL);
+        vec3 cloudColor = vec3(0.97, 0.98, 1.0) * light;
+
+        float dayFactor = smoothstep(-0.02, 0.18, nDotL);
+        float alpha = cloudSample.a * 0.88 * dayFactor;
+        gl_FragColor = vec4(cloudColor, alpha);
+      }
+    `,
+    transparent: true,
+    blending: THREE.NormalBlending,
+    depthWrite: false,
+    fog: false
+  });
+  earthCloudsMesh = new THREE.Mesh(cloudsGeo, cloudsMat);
+  earthCloudsMesh.rotation.z = 23.4 * (Math.PI / 180);
+  earthCloudsMesh.rotation.y = -0.55;
+  earthGroup.add(earthCloudsMesh);
+
+  // 3. Physical Rayleigh Atmospheric Scattering Shell (Atmospheric blue limb glow on sunlit horizon)
+  const atmosGeo = new THREE.SphereGeometry(7.242, 128, 128);
+  const atmosMat = new THREE.ShaderMaterial({
+    uniforms: {
+      uSunDirWorld: { value: sunWorldDir }
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      varying vec3 vSunDirView;
+      uniform vec3 uSunDirWorld;
+
+      void main() {
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+        vViewDir = normalize(-mvPosition.xyz);
+        vSunDirView = normalize((viewMatrix * vec4(uSunDirWorld, 0.0)).xyz);
+        gl_Position = projectionMatrix * mvPosition;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewDir;
+      varying vec3 vSunDirView;
+
+      void main() {
+        vec3 normal = normalize(vNormal);
+        vec3 viewDir = normalize(vViewDir);
+        vec3 sunDir = normalize(vSunDirView);
+
+        // Thin, delicate Rayleigh limb falloff
+        float rim = 1.0 - max(0.0, dot(normal, viewDir));
+        float atmosphere = pow(rim, 3.6);
+
+        // Illumination: strictly illuminated crescent, absolute black on night hemisphere
+        float sunDot = max(0.0, dot(normal, sunDir));
+        float dayFactor = smoothstep(0.02, 0.30, sunDot);
+
+        vec3 dayAtmosphereColor = vec3(0.24, 0.62, 1.0);
+        float alpha = atmosphere * dayFactor * 0.90;
+
+        gl_FragColor = vec4(dayAtmosphereColor, alpha);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    side: THREE.FrontSide,
+    depthWrite: false,
+    fog: false
+  });
+  const atmosMesh = new THREE.Mesh(atmosGeo, atmosMat);
+  earthGroup.add(atmosMesh);
+
+  scene.add(earthGroup);
+}
+
+// Initialize Master Mineral 3D Moon (Artemis 2 Mineral Calibrated Surface with Physical Relief)
+function initMaterialsAndHeartMoon() {
+  // Higher tessellation (subdiv = 64) for smooth 3D displacement relief across the heart geometry
+  const geometry = createHeartGeometry(64, HEART_SCALE);
+  const textureLoader = new THREE.TextureLoader();
+
+  // Master Artemis 2 Mineral Color Mosaic (Andrew McCarthy / Reid Wiseman Calibration)
+  const moonMineral4k = textureLoader.load('textures/moon_mineral_4k.jpg');
+  moonMineral4k.colorSpace = THREE.SRGBColorSpace;
+  moonMineral4k.wrapS = THREE.RepeatWrapping;
+  moonMineral4k.wrapT = THREE.ClampToEdgeWrapping;
+
+  const moonNormal = textureLoader.load('textures/moon_normal_clean.jpg');
+  moonNormal.wrapS = THREE.RepeatWrapping;
+  moonNormal.wrapT = THREE.ClampToEdgeWrapping;
+
+  const moonDisplacement = textureLoader.load('textures/moon_displacement_clean.jpg');
+  moonDisplacement.wrapS = THREE.RepeatWrapping;
+  moonDisplacement.wrapT = THREE.ClampToEdgeWrapping;
+
+  nasaMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.92,
+    metalness: 0.0,
+    map: moonMineral4k,
+    normalMap: moonNormal,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    displacementMap: moonDisplacement,
+    displacementScale: 0.026,
+    displacementBias: -0.013
+  });
+
+  heartMoonMesh = new THREE.Mesh(geometry, nasaMaterial);
+  scene.add(heartMoonMesh);
+
+  // Atmospheric Heart Glow Halo
+  const haloGeo = createHeartGeometry(24, HEART_SCALE * 1.025);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0x5fa8e5,
+    transparent: true,
+    opacity: 0.06,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending
+  });
+  haloMesh = new THREE.Mesh(haloGeo, haloMat);
+  scene.add(haloMesh);
+
+  // Selection marker
+  const markerGeo = new THREE.RingGeometry(0.12, 0.16, 32);
+  const markerMat = new THREE.MeshBasicMaterial({
+    color: 0xe5b95f,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.95
+  });
+  selectionMarker = new THREE.Mesh(markerGeo, markerMat);
+  selectionMarker.visible = false;
+  scene.add(selectionMarker);
+
+  // Micro-grid group for Macro parcel inspection
+  microGridGroup = new THREE.Group();
+  scene.add(microGridGroup);
+}
+
+// ============================================================================
+// 5. Cadastral Sectors Coordinate Grid (Global & Macro Local Grid)
+// ============================================================================
+function createSectorGrid() {
+  gridLinesGroup = new THREE.Group();
+  const linePoints = [];
+
+  // Parallels every 4 degrees from -72 to 72 (matching cadastral sectors)
+  for (let lat = -72; lat <= 72; lat += 4) {
+    for (let lon = -180; lon < 180; lon += 4) {
+      const p1 = getHeartSurfacePoint(lat, lon);
+      const p2 = getHeartSurfacePoint(lat, lon + 4);
+      const n1 = getHeartSurfaceNormal(lat, lon);
+      const n2 = getHeartSurfaceNormal(lat, lon + 4);
+
+      linePoints.push(
+        p1[0] + n1[0] * 0.012, p1[1] + n1[1] * 0.012, p1[2] + n1[2] * 0.012,
+        p2[0] + n2[0] * 0.012, p2[1] + n2[1] * 0.012, p2[2] + n2[2] * 0.012
+      );
+    }
+  }
+
+  // Meridians every 8 degrees from -180 to 180
+  for (let lon = -180; lon < 180; lon += 8) {
+    for (let lat = -72; lat < 72; lat += 4) {
+      const p1 = getHeartSurfacePoint(lat, lon);
+      const p2 = getHeartSurfacePoint(lat + 4, lon);
+      const n1 = getHeartSurfaceNormal(lat, lon);
+      const n2 = getHeartSurfaceNormal(lat + 4, lon);
+
+      linePoints.push(
+        p1[0] + n1[0] * 0.012, p1[1] + n1[1] * 0.012, p1[2] + n1[2] * 0.012,
+        p2[0] + n2[0] * 0.012, p2[1] + n2[1] * 0.012, p2[2] + n2[2] * 0.012
+      );
+    }
+  }
+
+  const gridGeo = new THREE.BufferGeometry();
+  gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePoints, 3));
+  const gridMat = new THREE.LineBasicMaterial({
+    color: 0x5fa8e5,
+    transparent: true,
+    opacity: 0.32,
+    blending: THREE.AdditiveBlending
+  });
+
+  const gridLines = new THREE.LineSegments(gridGeo, gridMat);
+  gridLinesGroup.add(gridLines);
+  gridLinesGroup.visible = false;
+  scene.add(gridLinesGroup);
+}
+
+// In Macro Zoom Mode: Render neighboring cadastral sectors around the active parcel
+function renderLocalMicroGrid(bounds) {
+  while (microGridGroup.children.length > 0) {
+    const obj = microGridGroup.children[0];
+    microGridGroup.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+  }
+
+  const r0 = bounds.row - 1;
+  const r1 = bounds.row + 1;
+  const c0 = bounds.col - 1;
+  const c1 = bounds.col + 1;
+
+  const neighborPoints = [];
+
+  for (let r = r0; r <= r1; r++) {
+    for (let c = c0; c <= c1; c++) {
+      const lat_a = LAT_MIN + r * SECTOR_D_LAT;
+      const lat_b = lat_a + SECTOR_D_LAT;
+      const lon_a = LON_MIN + c * SECTOR_D_LON;
+      const lon_b = lon_a + SECTOR_D_LON;
+
+      const p0 = getHeartSurfacePoint(lat_a, lon_a);
+      const p1 = getHeartSurfacePoint(lat_a, lon_b);
+      const p2 = getHeartSurfacePoint(lat_b, lon_b);
+      const p3 = getHeartSurfacePoint(lat_b, lon_a);
+
+      const n0 = getHeartSurfaceNormal(lat_a, lon_a);
+      const n1 = getHeartSurfaceNormal(lat_a, lon_b);
+      const n2 = getHeartSurfaceNormal(lat_b, lon_b);
+      const n3 = getHeartSurfaceNormal(lat_b, lon_a);
+
+      const off = 0.0052;
+      neighborPoints.push(
+        p0[0] + n0[0]*off, p0[1] + n0[1]*off, p0[2] + n0[2]*off,
+        p1[0] + n1[0]*off, p1[1] + n1[1]*off, p1[2] + n1[2]*off,
+
+        p1[0] + n1[0]*off, p1[1] + n1[1]*off, p1[2] + n1[2]*off,
+        p2[0] + n2[0]*off, p2[1] + n2[1]*off, p2[2] + n2[2]*off,
+
+        p2[0] + n2[0]*off, p2[1] + n2[1]*off, p2[2] + n2[2]*off,
+        p3[0] + n3[0]*off, p3[1] + n3[1]*off, p3[2] + n3[2]*off,
+
+        p3[0] + n3[0]*off, p3[1] + n3[1]*off, p3[2] + n3[2]*off,
+        p0[0] + n0[0]*off, p0[1] + n0[1]*off, p0[2] + n0[2]*off
+      );
+    }
+  }
+
+  const neighGeo = new THREE.BufferGeometry();
+  neighGeo.setAttribute('position', new THREE.Float32BufferAttribute(neighborPoints, 3));
+  const neighMat = new THREE.LineBasicMaterial({
+    color: 0x5fa8e5,
+    transparent: true,
+    opacity: 0.35,
+    blending: THREE.AdditiveBlending
+  });
+  const neighLines = new THREE.LineSegments(neighGeo, neighMat);
+  neighLines.visible = isGridVisible;
+  microGridGroup.add(neighLines);
+}
+
+// ============================================================================
+// 6. Inscriptions Layer (Strictly Calibrated Within Segment Boundaries)
+// ============================================================================
+// High-Resolution 2D Dynamic Canvas Decal (Calibrated with safe margins)
+// Build exact curved surface geometry matching the 4 corners of the cadastral cell
+function createCurvedCellGeometry(bounds, subdiv = 16) {
+  const positions = [];
+  const normals = [];
+  const uvs = [];
+  const indices = [];
+
+  const lat0 = bounds.lat0;
+  const lat1 = bounds.lat1;
+  const lon0 = bounds.lon0;
+  const lon1 = bounds.lon1;
+
+  for (let j = 0; j <= subdiv; j++) {
+    const v = j / subdiv;
+    const lat = lat0 + v * (lat1 - lat0);
+
+    for (let i = 0; i <= subdiv; i++) {
+      const u = i / subdiv;
+      const lon = lon0 + u * (lon1 - lon0);
+
+      const pt = getHeartSurfacePoint(lat, lon);
+      const norm = getHeartSurfaceNormal(lat, lon);
+
+      // Micro offset along normal to sit cleanly on top of moon surface without clipping
+      const off = 0.005;
+      positions.push(
+        pt[0] + norm[0] * off,
+        pt[1] + norm[1] * off,
+        pt[2] + norm[2] * off
+      );
+      normals.push(norm[0], norm[1], norm[2]);
+      uvs.push(u, v);
+    }
+  }
+
+  for (let j = 0; j < subdiv; j++) {
+    for (let i = 0; i < subdiv; i++) {
+      const a = j * (subdiv + 1) + i;
+      const b = j * (subdiv + 1) + (i + 1);
+      const c = (j + 1) * (subdiv + 1) + i;
+      const d = (j + 1) * (subdiv + 1) + (i + 1);
+
+      // Two triangles per quad: counter-clockwise winding facing outward
+      indices.push(a, b, c);
+      indices.push(b, d, c);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  return geometry;
+}
+
+function drawDynamicStoneInscription(ctx, text, centerX, centerY, maxW = 1750) {
+  if (!text) return;
+  const upper = text.toUpperCase();
+
+  // Calculate total aspect ratio
+  let totalAspect = 0.0;
+  for (let i = 0; i < upper.length; i++) {
+    const ch = upper[i];
+    if (ch === ' ') {
+      totalAspect += 0.42;
+    } else if (stoneFontManifest && stoneFontManifest.glyphs[ch]) {
+      totalAspect += stoneFontManifest.glyphs[ch].aspect;
+    } else {
+      totalAspect += 0.85;
+    }
+  }
+
+  const effectiveAspect = Math.max(1.0, totalAspect - (upper.length - 1) * 0.05);
+  const calcH = Math.min(250, Math.max(120, Math.floor(maxW / effectiveAspect)));
+  const spacing = -Math.round(calcH * 0.05);
+
+  let totalWidth = 0;
+  const glyphsToDraw = [];
+  for (let i = 0; i < upper.length; i++) {
+    const ch = upper[i];
+    if (ch === ' ') {
+      const spW = Math.round(calcH * 0.42);
+      glyphsToDraw.push({ type: 'space', w: spW });
+      totalWidth += spW;
+    } else {
+      const info = stoneFontManifest ? stoneFontManifest.glyphs[ch] : null;
+      const aspect = info ? info.aspect : 0.85;
+      const gw = Math.round(calcH * aspect);
+      const ml = (glyphsToDraw.length > 0) ? spacing : 0;
+      glyphsToDraw.push({ type: 'glyph', ch, w: gw, ml });
+      totalWidth += gw + ml;
+    }
+  }
+
+  let curX = centerX - totalWidth / 2;
+  for (const item of glyphsToDraw) {
+    if (item.type === 'space') {
+      curX += item.w;
+    } else {
+      curX += item.ml;
+      const img = stoneGlyphImages[item.ch];
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, curX, centerY - calcH / 2, item.w, calcH);
+      } else if (stoneFontManifest && stoneFontManifest.glyphs[item.ch] && !stoneGlyphImages[item.ch]) {
+        const newImg = new Image();
+        newImg.src = 'vector_stone_font/' + stoneFontManifest.glyphs[item.ch].file;
+        newImg.onload = () => {
+          if (typeof createPins === 'function') createPins();
+        };
+        stoneGlyphImages[item.ch] = newImg;
+      }
+      curX += item.w;
+    }
+  }
+}
+
+// High-Resolution 3D Lunar Basalt Monolith Monument (Carved Lunar Stone)
+function createGroundEngravingTexture(plot) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2048;
+  canvas.height = 1152;
+  const ctx = canvas.getContext('2d');
+
+  // Strictly 100% transparent base: no photo background, no opaque fills!
+  // The actual 3D lunar terrain, craters, normal maps and Three.js sunlight show through completely around the monument.
+  ctx.clearRect(0, 0, 2048, 1152);
+
+  const W = 2048;
+  const H = 1152;
+  const upperNames = (plot.names || '').toUpperCase();
+  const names_y = 576;
+
+  // Monolithic 3D Stone Inscription (Chiseled Lunar Rock Monoliths)
+  let stoneImg = (stoneMonumentImages && stoneMonumentImages[plot.id]) ? stoneMonumentImages[plot.id] : null;
+  if (!stoneImg) {
+    if (upperNames.includes('Я ТЕБЯ ЛЮБЛЮ')) stoneImg = stoneMonumentImages['SEC-LV-0000001'];
+    else if (upperNames.includes('АЛЕКСЕЙ') && upperNames.includes('МАРИЯ')) stoneImg = stoneMonumentImages['SEC-AM-0588563'];
+    else if (upperNames.includes('ДАНИЛ') && upperNames.includes('КАТЯ')) stoneImg = stoneMonumentImages['SEC-CU-0653406'];
+    else if (upperNames.includes('СЕРГЕЙ') && upperNames.includes('АННА')) stoneImg = stoneMonumentImages['SEC-VE-0387635'];
+    else if (upperNames.includes('МАКСИМ') && upperNames.includes('ЕЛЕНА')) stoneImg = stoneMonumentImages['SEC-AU-0346406'];
+  }
+  const isFullSectorDecal = (stoneImg && stoneImg.complete && stoneImg.naturalWidth === 2048 && stoneImg.naturalHeight === 1152);
+
+  if (stoneImg && stoneImg.complete && stoneImg.naturalWidth > 0) {
+    if (isFullSectorDecal) {
+      // Full high-definition lunar sector decal with integrated 3D stone monument (matches benchmark)
+      ctx.drawImage(stoneImg, 0, 0, W, H);
+    } else {
+      const sw = stoneImg.naturalWidth;
+      const sh = stoneImg.naturalHeight;
+      const maxW = W - 240;
+      const scale = Math.min(1.0, maxW / sw);
+      const dw = sw * scale;
+      const dh = sh * scale;
+      ctx.drawImage(stoneImg, W / 2 - dw / 2, names_y - dh / 2, dw, dh);
+    }
+  } else {
+    // Dynamic 3D Stone Inscription from vector font
+    drawDynamicStoneInscription(ctx, upperNames, W / 2, names_y, W - 280);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 16;
+  return texture;
+}
+
+function createPins() {
+  if (pinsGroup) scene.remove(pinsGroup);
+  pinsGroup = new THREE.Group();
+
+  plots.forEach(plot => {
+    const pin = createPlotMeshGroup(plot);
+    pinsGroup.add(pin);
+  });
+
+  scene.add(pinsGroup);
+}
+
+function createCurvedLinePoints(lat0, lon0, lat1, lon1, steps = 16, off = 0.006) {
+  const pts = [];
+  for (let s = 0; s <= steps; s++) {
+    const t = s / steps;
+    const lat = lat0 + t * (lat1 - lat0);
+    const lon = lon0 + t * (lon1 - lon0);
+    const p = getHeartSurfacePoint(lat, lon);
+    const n = getHeartSurfaceNormal(lat, lon);
+    pts.push(new THREE.Vector3(p[0] + n[0] * off, p[1] + n[1] * off, p[2] + n[2] * off));
+  }
+  return pts;
+}
+
+function createParcelBoundaryGroup(bounds, style = 'gold') {
+  const group = new THREE.Group();
+  const { lat0, lat1, lon0, lon1 } = bounds;
+  const off = 0.0065;
+  const bracketOff = 0.0080;
+
+  const isGold = style === 'gold';
+  const outerColor = isGold ? 0xffd152 : 0x76c2ff;
+  const gridColor = 0x64b5f6;
+
+  // 1. Outer Perimeter Border (Smooth curved rectangle along surface)
+  const borderPoints = [];
+  borderPoints.push(...createCurvedLinePoints(lat0, lon0, lat0, lon1, 24, off));
+  borderPoints.push(...createCurvedLinePoints(lat0, lon1, lat1, lon1, 24, off));
+  borderPoints.push(...createCurvedLinePoints(lat1, lon1, lat1, lon0, 24, off));
+  borderPoints.push(...createCurvedLinePoints(lat1, lon0, lat0, lon0, 24, off));
+
+  const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPoints);
+  const borderMat = new THREE.LineBasicMaterial({
+    color: outerColor,
+    transparent: true,
+    opacity: 0.90,
+    blending: THREE.AdditiveBlending
+  });
+  group.add(new THREE.Line(borderGeo, borderMat));
+
+  // 2. Interior 3x3 Grid Lines (Subdivided 9 cadastral cells)
+  const dLat = (lat1 - lat0) / 3.0;
+  const dLon = (lon1 - lon0) / 3.0;
+  const gridPoints = [];
+
+  for (let k = 1; k <= 2; k++) {
+    const latK = lat0 + k * dLat;
+    const pts = createCurvedLinePoints(latK, lon0, latK, lon1, 24, off * 0.9);
+    for (let i = 0; i < pts.length - 1; i++) {
+      gridPoints.push(pts[i], pts[i + 1]);
+    }
+  }
+  for (let k = 1; k <= 2; k++) {
+    const lonK = lon0 + k * dLon;
+    const pts = createCurvedLinePoints(lat0, lonK, lat1, lonK, 24, off * 0.9);
+    for (let i = 0; i < pts.length - 1; i++) {
+      gridPoints.push(pts[i], pts[i + 1]);
+    }
+  }
+
+  const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPoints);
+  const gridMat = new THREE.LineBasicMaterial({
+    color: gridColor,
+    transparent: true,
+    opacity: 0.32,
+    blending: THREE.AdditiveBlending
+  });
+  group.add(new THREE.LineSegments(gridGeo, gridMat));
+
+  // 3. Technical Cadastral Corner Brackets (┌ ┐ ┘ └)
+  const bFrac = 0.22;
+  const bLat = dLat * bFrac;
+  const bLon = dLon * bFrac;
+  const bracketPoints = [];
+
+  // BL
+  bracketPoints.push(...createCurvedLinePoints(lat0 + bLat, lon0, lat0, lon0, 6, bracketOff));
+  bracketPoints.push(...createCurvedLinePoints(lat0, lon0, lat0, lon0 + bLon, 6, bracketOff));
+  // BR
+  bracketPoints.push(...createCurvedLinePoints(lat0, lon1 - bLon, lat0, lon1, 6, bracketOff));
+  bracketPoints.push(...createCurvedLinePoints(lat0, lon1, lat0 + bLat, lon1, 6, bracketOff));
+  // TR
+  bracketPoints.push(...createCurvedLinePoints(lat1 - bLat, lon1, lat1, lon1, 6, bracketOff));
+  bracketPoints.push(...createCurvedLinePoints(lat1, lon1, lat1, lon1 - bLon, 6, bracketOff));
+  // TL
+  bracketPoints.push(...createCurvedLinePoints(lat1, lon0 + bLon, lat1, lon0, 6, bracketOff));
+  bracketPoints.push(...createCurvedLinePoints(lat1, lon0, lat1 - bLat, lon0, 6, bracketOff));
+
+  const bracketGeo = new THREE.BufferGeometry().setFromPoints(bracketPoints);
+  const bracketMat = new THREE.LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.95
+  });
+  group.add(new THREE.LineSegments(bracketGeo, bracketMat));
+
+  // 4. Cadastral Survey Pins at 4 Corners
+  const cornerCoords = [
+    [lat0, lon0], [lat0, lon1], [lat1, lon1], [lat1, lon0]
+  ];
+  cornerCoords.forEach(([cLat, cLon]) => {
+    const cp = getHeartSurfacePoint(cLat, cLon);
+    const cn = getHeartSurfaceNormal(cLat, cLon);
+    const pinGeo = new THREE.SphereGeometry(0.005, 8, 8);
+    const pinMat = new THREE.MeshBasicMaterial({ color: outerColor });
+    const pinMesh = new THREE.Mesh(pinGeo, pinMat);
+    pinMesh.position.set(cp[0] + cn[0] * 0.006, cp[1] + cn[1] * 0.006, cp[2] + cn[2] * 0.006);
+    group.add(pinMesh);
+  });
+
+  return group;
+}
+
+function createPlotMeshGroup(plot) {
+  const plotGroup = new THREE.Group();
+  plotGroup.userData = plot;
+
+  const bounds = computeSectorBounds(parseFloat(plot.lat), parseFloat(plot.lon));
+  const [cx, cy, cz] = bounds.pos;
+  const hx = cx / HEART_SCALE;
+  const hy = cy / HEART_SCALE + Y0_TAUBIN;
+  const hz = cz / HEART_SCALE;
+  const [nx, ny, nz] = getTaubinNormal(hx, hy, hz);
+  const normal = new THREE.Vector3(nx, ny, nz).normalize();
+
+  const isGold = plot.style === 'gold';
+  const colorHex = isGold ? 0xffbe3b : 0x76c2ff;
+  const beaconSize = 0.035;
+
+  const crystalGeo = new THREE.OctahedronGeometry(beaconSize, 0);
+  const crystalMat = new THREE.MeshBasicMaterial({ color: colorHex });
+  const crystalMesh = new THREE.Mesh(crystalGeo, crystalMat);
+  crystalMesh.position.set(cx + normal.x * (beaconSize * 1.5), cy + normal.y * (beaconSize * 1.5), cz + normal.z * (beaconSize * 1.5));
+  plotGroup.add(crystalMesh);
+
+  const ringGeo = new THREE.RingGeometry(beaconSize * 1.1, beaconSize * 1.6, 20);
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    transparent: true,
+    opacity: 0.85,
+    side: THREE.DoubleSide
+  });
+  const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+  ringMesh.position.copy(crystalMesh.position);
+  ringMesh.lookAt(crystalMesh.position.clone().add(normal));
+  plotGroup.add(ringMesh);
+
+  // Curved ground mesh adhering to Taubin 3D heart-moon surface
+  const groundGeo = createCurvedCellGeometry(bounds, 24);
+  const groundTex = createGroundEngravingTexture(plot);
+  const groundMat = new THREE.MeshStandardMaterial({
+    map: groundTex,
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.95,
+    metalness: 0.05,
+    polygonOffset: true,
+    polygonOffsetFactor: -4,
+    polygonOffsetUnits: -4
+  });
+  const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+  plotGroup.add(groundMesh);
+
+  return plotGroup;
+}
+
+// ============================================================================
+// 7. Moderation System
+// ============================================================================
+const STOP_WORDS = [
+  'казино', 'крипта', 'ставки', '1xbet', 'порно', 'секс', 'реклама', 'купи', 'скидки', 
+  'нарко', 'оружие', 'блять', 'сука', 'хуй', 'пизда', 'ебать', 'заработок'
+];
+
+function moderateText(names, message) {
+  const fullText = (names + ' ' + message).toLowerCase();
+
+  if (names.trim().length < 2) {
+    return { ok: false, error: 'Укажите имена дарителя и получателя.' };
+  }
+  if (message.trim().length < 3) {
+    return { ok: false, error: 'Напишите текст признания или пожелания.' };
+  }
+  if (message.length > 70) {
+    return { ok: false, error: 'Текст превышает допустимый лимит (до 70 символов).' };
+  }
+
+  for (const word of STOP_WORDS) {
+    if (fullText.includes(word)) {
+      return { 
+        ok: false, 
+        error: `Текст содержит недопустимое слово ("${word}"). Разрешены только добрые романтические пожелания.` 
+      };
+    }
+  }
+
+  return { ok: true };
+}
+
+// ============================================================================
+// 8. Event Listeners & Interactive Controls
+// ============================================================================
+function setupEventListeners() {
+  window.addEventListener('resize', onWindowResize);
+
+  const container = document.getElementById('canvas-container');
+  container.addEventListener('pointerdown', onPointerDown);
+  container.addEventListener('dblclick', onDoubleClickLand);
+
+  // Action buttons
+  document.getElementById('btn-open-order').addEventListener('click', () => openOrderModal());
+  document.getElementById('btn-close-order').addEventListener('click', closeOrderModal);
+  document.getElementById('btn-close-cert').addEventListener('click', closeCertModal);
+  document.getElementById('btn-random-view').addEventListener('click', focusRandomPlot);
+  document.getElementById('btn-print-cert').addEventListener('click', printCertificate);
+
+  // Grid, Top & Orbit view controls
+  document.getElementById('btn-toggle-grid').addEventListener('click', toggleSectorGrid);
+  document.getElementById('btn-top-view').addEventListener('click', resetToTopView);
+  document.getElementById('btn-orbit-view').addEventListener('click', resetToOrbitView);
+
+  // Love Card HUD controls
+  document.getElementById('btn-close-love-card').addEventListener('click', hideLoveCard);
+  document.getElementById('btn-card-open-cert').addEventListener('click', () => {
+    if (activePlotForCard) openCertificate(activePlotForCard);
+  });
+
+  // Location selector switch
+  document.getElementById('btn-pick-location').addEventListener('click', startPickingLocation);
+
+  // Form input counter
+  const msgInput = document.getElementById('input-message');
+  msgInput.addEventListener('input', (e) => {
+    document.getElementById('char-count').innerText = `${e.target.value.length}/70`;
+  });
+
+  // Payment option radio
+  document.querySelectorAll('.payment-option').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.payment-option').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+    });
+  });
+
+  // Submit button
+  document.getElementById('btn-submit-order').addEventListener('click', handleOrderSubmission);
+}
+
+function onWindowResize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+
+function onPointerDown(event) {
+  if (event.clientY < 90 || event.clientY > window.innerHeight - 90) return;
+
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+
+  // 1. Picking a custom plot on the Moon surface
+  if (isSelectingPlot) {
+    const intersects = raycaster.intersectObject(heartMoonMesh);
+    if (intersects.length > 0) {
+      const point = intersects[0].point;
+      selectedCoordinates = calculateCoordsFromPoint(point);
+
+      const hx = point.x / HEART_SCALE;
+      const hy = point.y / HEART_SCALE + Y0_TAUBIN;
+      const hz = point.z / HEART_SCALE;
+      const [nx, ny, nz] = getTaubinNormal(hx, hy, hz);
+      const normal = new THREE.Vector3(nx, ny, nz);
+
+      selectionMarker.position.copy(point).add(normal.clone().multiplyScalar(0.01));
+      selectionMarker.lookAt(point.clone().add(normal.clone().multiplyScalar(2.0)));
+      selectionMarker.visible = true;
+
+      // Render micro-grid for selected plot
+      renderLocalMicroGrid(selectedCoordinates);
+
+      isSelectingPlot = false;
+      document.getElementById('picking-hint').style.display = 'none';
+      openOrderModal(selectedCoordinates);
+    }
+    return;
+  }
+
+  // 2. Click on existing plot / beacon
+  const pinIntersects = raycaster.intersectObjects(pinsGroup.children, true);
+  if (pinIntersects.length > 0) {
+    let clickedGroup = pinIntersects[0].object;
+    while (clickedGroup.parent && !clickedGroup.userData.id) {
+      clickedGroup = clickedGroup.parent;
+    }
+
+    if (clickedGroup && clickedGroup.userData) {
+      showLoveCard(clickedGroup.userData);
+      focusPlot(clickedGroup.userData);
+    }
+  } else {
+    if (!event.target.closest('#love-card') && !event.target.closest('.bottom-controls')) {
+      hideLoveCard();
+    }
+  }
+}
+
+// Double click to land anywhere on the moon surface!
+function onDoubleClickLand(event) {
+  mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+  mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+
+  // Check if double-click hit a plot pin or ground decal directly
+  if (pinsGroup) {
+    const pinIntersects = raycaster.intersectObjects(pinsGroup.children, true);
+    if (pinIntersects.length > 0) {
+      let clickedGroup = pinIntersects[0].object;
+      while (clickedGroup.parent && !clickedGroup.userData.id) {
+        clickedGroup = clickedGroup.parent;
+      }
+      if (clickedGroup && clickedGroup.userData) {
+        showLoveCard(clickedGroup.userData);
+        focusPlot(clickedGroup.userData);
+        return;
+      }
+    }
+  }
+
+  const intersects = raycaster.intersectObject(heartMoonMesh);
+  if (intersects.length > 0) {
+    const point = intersects[0].point;
+    const bounds = calculateCoordsFromPoint(point);
+
+    // Check if this cell contains an existing plot
+    const matchingPlot = plots.find(p => p.row === bounds.row && p.col === bounds.col);
+    if (matchingPlot) {
+      showLoveCard(matchingPlot);
+      focusPlot(matchingPlot);
+      return;
+    }
+
+    const hx = point.x / HEART_SCALE;
+    const hy = point.y / HEART_SCALE + Y0_TAUBIN;
+    const hz = point.z / HEART_SCALE;
+    const [nx, ny, nz] = getTaubinNormal(hx, hy, hz);
+    const normal = new THREE.Vector3(nx, ny, nz);
+    renderLocalMicroGrid(bounds);
+    if (gridLinesGroup) gridLinesGroup.visible = false;
+    landOnPoint(point, normal, bounds);
+  }
+}
+
+// ============================================================================
+// 9. Cinematic Macro-Zoom System (Ground Level Inspection)
+// ============================================================================
+// Build 3D Surface Stage (Expedition Floodlight Rigs, Spotlights, and Shimmering Gold & Silver Regolith Dust)
+function buildMacroSurfaceStage(plot, bounds, point, normal) {
+  if (macroStageGroup) {
+    scene.remove(macroStageGroup);
+    macroStageGroup.traverse(child => {
+      if (child.geometry) child.geometry.dispose();
+      if (child.material) {
+        if (child.material.map) child.material.map.dispose();
+        child.material.dispose();
+      }
+    });
+    macroStageGroup = null;
+  }
+
+  macroStageGroup = new THREE.Group();
+
+  const n = normal.clone().normalize();
+  let up = new THREE.Vector3(0, 1, 0);
+  if (Math.abs(n.dot(up)) > 0.85) up = new THREE.Vector3(0, 0, 1);
+  const tangent = new THREE.Vector3().crossVectors(up, n).normalize();
+  const bitangent = new THREE.Vector3().crossVectors(n, tangent).normalize();
+
+  const cellW = 0.45;
+  const cellH = 0.25;
+
+  // 1. Ground-Skimming Grazing Surface Illumination (Zero Floodlight Poles / Masts!)
+  // Low-angle grazing light positioned on the lunar surface, illuminating lateral facets of the stone monoliths
+  const grazingLightPos = point.clone()
+    .addScaledVector(tangent, -cellW * 0.75)
+    .addScaledVector(bitangent, cellH * 0.20)
+    .addScaledVector(n, 0.014);
+  const grazingLightTarget = point.clone()
+    .addScaledVector(tangent, cellW * 0.20)
+    .addScaledVector(n, 0.004);
+
+  const grazingSpot = new THREE.SpotLight(0xfff8ee, 2.8, cellW * 4.5, Math.PI / 3.0, 0.70, 1.0);
+  grazingSpot.position.copy(grazingLightPos);
+  grazingSpot.target.position.copy(grazingLightTarget);
+  macroStageGroup.add(grazingSpot);
+  macroStageGroup.add(grazingSpot.target);
+
+  // Soft lateral fill skimming the regolith from the front-left
+  const lateralFill = new THREE.DirectionalLight(0xfffaed, 0.85);
+  const fillDir = tangent.clone().multiplyScalar(0.70).addScaledVector(bitangent, -0.45).addScaledVector(n, 0.20).normalize();
+  lateralFill.position.copy(point.clone().addScaledVector(fillDir, -0.5));
+  macroStageGroup.add(lateralFill);
+
+  // Soft ambient bounce light filling ground shadows from surrounding bright regolith highlands
+  const groundBounce = new THREE.PointLight(0xa5bbcf, 0.24, 2.6);
+  groundBounce.position.copy(point).addScaledVector(n, 0.12);
+  macroStageGroup.add(groundBounce);
+
+  scene.add(macroStageGroup);
+}
+
+function focusPlot(plot, instant = false) {
+  // Hide global coarse grid in macro view to avoid scale confusion
+  if (gridLinesGroup) gridLinesGroup.visible = false;
+
+  const [x, y, z] = plot.pos;
+  const point = new THREE.Vector3(x, y, z);
+  const hx = x / HEART_SCALE;
+  const hy = y / HEART_SCALE + Y0_TAUBIN;
+  const hz = z / HEART_SCALE;
+  const [nx, ny, nz] = getTaubinNormal(hx, hy, hz);
+  const normal = new THREE.Vector3(nx, ny, nz);
+
+  // Render local micro-grid for this exact cadastral cell
+  const bounds = computeSectorBounds(parseFloat(plot.lat), parseFloat(plot.lon));
+  renderLocalMicroGrid(bounds);
+
+  // Build the cinematic ground-level stage: levitating dust particles
+  buildMacroSurfaceStage(plot, bounds, point, normal);
+
+  landOnPoint(point, normal, plot, instant);
+}
+
+function landOnPoint(targetPoint, normal, plot = null, instant = false) {
+  controls.autoRotate = false;
+  controls.minDistance = 0.15;
+  controls.maxDistance = 35.0;
+
+  const n = normal.clone().normalize();
+  let up = new THREE.Vector3(0, 1, 0);
+  if (Math.abs(n.dot(up)) > 0.85) up = new THREE.Vector3(0, 0, 1);
+  const tangent = new THREE.Vector3().crossVectors(up, n).normalize();
+  const bitangent = new THREE.Vector3().crossVectors(n, tangent).normalize();
+
+  // Cinematic close-up vantage point framing the exact cadastral cell across the screen
+  const targetCamPos = targetPoint.clone()
+    .add(n.clone().multiplyScalar(0.22))
+    .sub(bitangent.clone().multiplyScalar(0.15));
+
+  const lookTarget = targetPoint.clone()
+    .add(bitangent.clone().multiplyScalar(0.012));
+
+  if (instant) {
+    camera.position.copy(targetCamPos);
+    controls.target.copy(lookTarget);
+    currentCameraTarget = null;
+  } else {
+    currentCameraTarget = {
+      startCam: camera.position.clone(),
+      startLook: controls.target.clone(),
+      cameraPos: targetCamPos,
+      lookTarget: lookTarget,
+      startTime: performance.now(),
+      duration: 1500
+    };
+  }
+
+  // In macro close-up view, hide beacon crystals and rings so the stone inscription is fully visible
+  if (pinsGroup) {
+    pinsGroup.children.forEach(group => {
+      group.children.forEach(child => {
+        if (child.isMesh && (!child.material || !child.material.map)) {
+          child.visible = false;
+        }
+      });
+    });
+  }
+
+  currentZoomMode = 'macro';
+  document.getElementById('zoom-level-text').innerText = 'Макро (Поверхность)';
+  document.getElementById('btn-orbit-view').style.display = 'inline-block';
+}
+
+function resetToTopView() {
+  if (pinsGroup) {
+    pinsGroup.children.forEach(group => {
+      group.children.forEach(child => {
+        child.visible = true;
+      });
+    });
+  }
+
+  currentCameraTarget = {
+    startCam: camera.position.clone(),
+    startLook: controls.target.clone(),
+    cameraPos: new THREE.Vector3(0, 13.5, 9.5),
+    lookTarget: new THREE.Vector3(0, 0.5, 0),
+    startTime: performance.now(),
+    duration: 1300
+  };
+
+  if (macroStageGroup) {
+    scene.remove(macroStageGroup);
+    macroStageGroup = null;
+  }
+  while (microGridGroup.children.length > 0) {
+    const obj = microGridGroup.children[0];
+    microGridGroup.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+  }
+
+  controls.autoRotate = false;
+  controls.minDistance = 5.0;
+  controls.maxDistance = 35.0;
+
+  currentZoomMode = 'top';
+  if (gridLinesGroup) gridLinesGroup.visible = isGridVisible;
+  document.getElementById('zoom-level-text').innerText = 'Вид сверху';
+  document.getElementById('btn-orbit-view').style.display = 'inline-block';
+  hideLoveCard();
+}
+
+function resetToOrbitView() {
+  if (pinsGroup) {
+    pinsGroup.children.forEach(group => {
+      group.children.forEach(child => {
+        child.visible = true;
+      });
+    });
+  }
+
+  currentCameraTarget = {
+    startCam: camera.position.clone(),
+    startLook: controls.target.clone(),
+    cameraPos: new THREE.Vector3(0, 0, 16),
+    lookTarget: new THREE.Vector3(0, 0, 0),
+    startTime: performance.now(),
+    duration: 1200
+  };
+
+  if (macroStageGroup) {
+    scene.remove(macroStageGroup);
+    macroStageGroup = null;
+  }
+  while (microGridGroup.children.length > 0) {
+    const obj = microGridGroup.children[0];
+    microGridGroup.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+  }
+
+  controls.autoRotate = true;
+  controls.autoRotateSpeed = -0.45;
+  controls.minDistance = 5.0;
+  controls.maxDistance = 35.0;
+
+  currentZoomMode = 'orbit';
+  if (gridLinesGroup) gridLinesGroup.visible = isGridVisible;
+  document.getElementById('zoom-level-text').innerText = 'Орбита';
+  document.getElementById('btn-orbit-view').style.display = 'none';
+  hideLoveCard();
+}
+
+function toggleSectorGrid() {
+  isGridVisible = !isGridVisible;
+  if (currentZoomMode === 'macro') {
+    if (gridLinesGroup) gridLinesGroup.visible = false;
+    if (microGridGroup) {
+      microGridGroup.children.forEach(child => {
+        if (child !== activeCellBorder) {
+          child.visible = isGridVisible;
+        }
+      });
+    }
+  } else {
+    if (gridLinesGroup) gridLinesGroup.visible = isGridVisible;
+  }
+  const btn = document.getElementById('btn-toggle-grid');
+  if (isGridVisible) {
+    btn.style.background = 'rgba(95, 168, 229, 0.3)';
+    btn.style.borderColor = '#5fa8e5';
+  } else {
+    btn.style.background = '';
+    btn.style.borderColor = '';
+  }
+}
+
+function focusRandomPlot() {
+  if (plots.length === 0) {
+    alert('На Луне пока нет зарегистрированных признаний. Нажмите «Оставить след», чтобы зарегистрировать первое признание!');
+    return;
+  }
+  const randomPlot = plots[Math.floor(Math.random() * plots.length)];
+  showLoveCard(randomPlot);
+  focusPlot(randomPlot);
+}
+
+function startPickingLocation() {
+  closeOrderModal();
+  hideLoveCard();
+  isSelectingPlot = true;
+  document.getElementById('picking-hint').style.display = 'block';
+  controls.autoRotate = false;
+}
+
+// ============================================================================
+// 10. Floating Love Card HUD & Modals
+// ============================================================================
+function showLoveCard(plot) {
+  activePlotForCard = plot;
+  const card = document.getElementById('love-card');
+  document.getElementById('card-plot-id').innerText = plot.id;
+  document.getElementById('card-names').innerText = plot.names;
+  document.getElementById('card-message').innerText = `«${plot.message}»`;
+  document.getElementById('card-coords').innerText = `Широта: ${plot.lat}° N | Долгота: ${plot.lon}° E`;
+  document.getElementById('card-date').innerText = plot.date;
+  card.classList.add('active');
+}
+
+function hideLoveCard() {
+  document.getElementById('love-card').classList.remove('active');
+  activePlotForCard = null;
+}
+
+function openOrderModal(coords = null) {
+  hideLoveCard();
+  const modal = document.getElementById('order-modal');
+  modal.classList.add('active');
+  controls.autoRotate = false;
+
+  if (!coords) {
+    selectedCoordinates = generateRandomCoords();
+  } else {
+    selectedCoordinates = coords;
+  }
+
+  document.getElementById('current-coords-text').innerText = 
+    `${selectedCoordinates.plotId} [${selectedCoordinates.lat}° N, ${selectedCoordinates.lon}° E]`;
+}
+
+function closeOrderModal() {
+  document.getElementById('order-modal').classList.remove('active');
+  if (currentZoomMode === 'orbit') {
+    controls.minDistance = 5.0;
+  }
+}
+
+function closeCertModal() {
+  document.getElementById('cert-modal').classList.remove('active');
+}
+
+function handleOrderSubmission() {
+  const names = document.getElementById('input-names').value;
+  const message = document.getElementById('input-message').value;
+  const style = document.getElementById('select-style').value;
+  const disclaimerChecked = document.getElementById('chk-disclaimer').checked;
+
+  const statusEl = document.getElementById('order-status');
+  statusEl.style.display = 'block';
+
+  if (!disclaimerChecked) {
+    statusEl.innerText = 'Пожалуйста, подтвердите согласие с условиями оферты.';
+    statusEl.style.color = '#ef4444';
+    return;
+  }
+
+  const modResult = moderateText(names, message);
+  if (!modResult.ok) {
+    statusEl.innerText = modResult.error;
+    statusEl.style.color = '#ef4444';
+    return;
+  }
+
+  const selectedPayOption = document.querySelector('.payment-option.selected').innerText.trim();
+  statusEl.innerText = `Подключение к шлюзу (${selectedPayOption})... Оплата...`;
+  statusEl.style.color = '#e5b95f';
+
+  const submitBtn = document.getElementById('btn-submit-order');
+  submitBtn.disabled = true;
+
+  setTimeout(() => {
+    statusEl.innerText = 'Оплата прошла успешно! Гравировка на Луне...';
+    statusEl.style.color = '#10b981';
+
+    const newPlot = {
+      id: selectedCoordinates.plotId,
+      names: names.trim(),
+      message: message.trim(),
+      style: style,
+      lat: selectedCoordinates.lat,
+      lon: selectedCoordinates.lon,
+      date: new Date().toISOString().split('T')[0],
+      pos: selectedCoordinates.pos,
+      corners: selectedCoordinates.corners,
+      row: selectedCoordinates.row,
+      col: selectedCoordinates.col
+    };
+
+    plots.unshift(newPlot);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(plots));
+    } catch (e) {}
+
+    // Add Ground Decal & Starlight Beacon to scene
+    const pin = createPlotMeshGroup(newPlot);
+    pinsGroup.add(pin);
+    updateStats();
+
+    setTimeout(() => {
+      submitBtn.disabled = false;
+      closeOrderModal();
+      showLoveCard(newPlot);
+      focusPlot(newPlot);
+      selectionMarker.visible = false;
+    }, 900);
+
+  }, 1200);
+}
+
+function openCertificate(plot) {
+  document.getElementById('cert-id').innerText = plot.id;
+  document.getElementById('cert-date').innerText = plot.date;
+  document.getElementById('cert-names').innerText = plot.names;
+  document.getElementById('cert-msg').innerText = `«${plot.message}»`;
+  document.getElementById('cert-coords').innerText = `Широта: ${plot.lat}° N | Долгота: ${plot.lon}° E`;
+  document.getElementById('cert-modal').classList.add('active');
+}
+
+function printCertificate() {
+  window.print();
+}
+
+function updateStats() {
+  document.getElementById('stats-count').innerText = plots.length;
+}
+
+// ============================================================================
+// 11. Main Animation Loop
+// ============================================================================
+function animate() {
+  requestAnimationFrame(animate);
+
+  // In macro mode, hide beacon crystals & rings so stone monolith letters are unobscured
+  if (pinsGroup) {
+    const isMacro = (currentZoomMode === 'macro');
+    pinsGroup.children.forEach(group => {
+      group.children.forEach(child => {
+        if (child.isMesh && (!child.material || !child.material.map)) {
+          child.visible = !isMacro;
+        }
+      });
+    });
+  }
+
+  // Atmospheric heart halo (only visible from orbit / top view, hidden in macro view)
+  if (haloMesh) {
+    haloMesh.visible = (currentZoomMode !== 'macro');
+  }
+
+  // Planet Earth rotation & clouds drift in distant celestial background
+  if (earthMesh) {
+    earthMesh.rotation.y += 0.00040;
+  }
+  if (earthCloudsMesh) {
+    earthCloudsMesh.rotation.y += 0.00041;
+  }
+
+
+  // Smooth camera flight (Cubic Ease-Out)
+  if (currentCameraTarget) {
+    const elapsed = performance.now() - currentCameraTarget.startTime;
+    const progress = Math.min(elapsed / currentCameraTarget.duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3);
+
+    if (currentCameraTarget.startCam && currentCameraTarget.startLook) {
+      camera.position.copy(currentCameraTarget.startCam).lerp(currentCameraTarget.cameraPos, ease);
+      controls.target.copy(currentCameraTarget.startLook).lerp(currentCameraTarget.lookTarget, ease);
+    } else {
+      camera.position.lerp(currentCameraTarget.cameraPos, 0.08);
+      controls.target.lerp(currentCameraTarget.lookTarget, 0.08);
+    }
+
+    if (progress >= 1) {
+      camera.position.copy(currentCameraTarget.cameraPos);
+      controls.target.copy(currentCameraTarget.lookTarget);
+      currentCameraTarget = null;
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// Launch application
+window.addEventListener('DOMContentLoaded', initScene);

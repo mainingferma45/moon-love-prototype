@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lunar Cadastral Cell (1/1,000,000) - Standalone 3D Viewer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #040508;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+    }
+    #canvas-container {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .hud-panel {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(13, 17, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 18px 22px;
+      width: 360px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+      z-index: 10;
+    }
+    .hud-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #60a5fa;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hud-subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 11px;
+    }
+    .metric-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    .metric-label {
+      color: #64748b;
+      font-size: 10px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .metric-val {
+      color: #f1f5f9;
+      font-family: monospace;
+      font-size: 12px;
+    }
+    .control-row {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .control-row label {
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #3b82f6;
+      cursor: pointer;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    button, .file-btn {
+      flex: 1;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    button:hover, .file-btn:hover {
+      background: #334155;
+      border-color: #60a5fa;
+    }
+    #file-input {
+      display: none;
+    }
+    .legend-panel {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(13, 17, 23, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 11px;
+      color: #94a3b8;
+      max-width: 320px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="hud-panel">
+    <div class="hud-title">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
+        <path d="M2 12h20"></path>
+      </svg>
+      Лунный сектор 1/1 000 000
+    </div>
+    <div class="hud-subtitle">
+      Изолированная ячейка кадастрового сектора Луны. Тестирование каменных поздравлений.
+    </div>
+
+    <div class="metric-grid">
+      <div class="metric-card">
+        <div class="metric-label">Сектор ID</div>
+        <div class="metric-val">SEC-LV-0000001</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Координаты</div>
+        <div class="metric-val">2.00° N, 0.00° E</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Размер ячейки</div>
+        <div class="metric-val">4.85 × 10.92 км</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Текстура грунта</div>
+        <div class="metric-val">2048 × 1152 px</div>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <label>Угол солнца (азимут): <span id="val-azimuth">135°</span></label>
+      <input type="range" id="slider-azimuth" min="0" max="360" value="135">
+    </div>
+
+    <div class="control-row">
+      <label>Высота солнца: <span id="val-elevation">22°</span></label>
+      <input type="range" id="slider-elevation" min="5" max="80" value="22">
+    </div>
+
+    <div class="control-row">
+      <label>Интенсивность света: <span id="val-light">2.4</span></label>
+      <input type="range" id="slider-light" min="0.5" max="4.0" step="0.1" value="2.4">
+    </div>
+
+    <div class="btn-row">
+      <button id="btn-toggle-decal">Скрыть надпись</button>
+      <label class="file-btn" for="file-input">Загрузить декаль</label>
+      <input type="file" id="file-input" accept="image/png,image/jpeg">
+    </div>
+    <div class="btn-row">
+      <button id="btn-reset-view">Сброс камеры</button>
+    </div>
+  </div>
+
+  <div class="legend-panel">
+    <strong>Инструкция для ИИ:</strong><br>
+    Вращение — зажатие ЛКМ. Перемещение — ПКМ. Масштабирование — колесико мыши.<br>
+    Нажмите «Загрузить декаль» для мгновенной примерки сгенерированного изображения прямо на лунный грунт.
+  </div>
+
+  <script type="module">
+    import * as THREE from '../libs/three.module.js';
+    import { OrbitControls } from '../libs/OrbitControls.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x040508);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, -6.5, 9.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.maxDistance = 25;
+    controls.minDistance = 2.5;
+    controls.target.set(0, 0, 0);
+
+    // Stars background
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = [];
+    for (let i = 0; i < 1500; i++) {
+      const x = (Math.random() - 0.5) * 80;
+      const y = (Math.random() - 0.5) * 80;
+      const z = (Math.random() - 0.5) * 80;
+      starPos.push(x, y, z);
+    }
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({ color: 0xcccccc, size: 0.15, transparent: true, opacity: 0.7 });
+    scene.add(new THREE.Points(starGeo, starMat));
+
+    // Directional Sunlight with hard shadows (Vacuum conditions)
+    const sunLight = new THREE.DirectionalLight(0xfff6ea, 2.4);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 30;
+    sunLight.shadow.camera.left = -8;
+    sunLight.shadow.camera.right = 8;
+    sunLight.shadow.camera.top = 6;
+    sunLight.shadow.camera.bottom = -6;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Soft regolith bounce light (lunar albedo ~ 0.12)
+    const ambientLight = new THREE.AmbientLight(0x181c24, 0.45);
+    scene.add(ambientLight);
+
+    function updateSun(azimuthDeg, elevationDeg, intensity) {
+      const azRad = azimuthDeg * (Math.PI / 180);
+      const elRad = elevationDeg * (Math.PI / 180);
+      const dist = 12.0;
+      const x = dist * Math.cos(elRad) * Math.sin(azRad);
+      const y = dist * Math.cos(elRad) * Math.cos(azRad);
+      const z = dist * Math.sin(elRad);
+      sunLight.position.set(x, y, z);
+      sunLight.intensity = intensity;
+    }
+    updateSun(135, 22, 2.4);
+
+    // 1/1,000,000 Lunar Cell Terrain Mesh
+    // Physical aspect ratio of cadastral cell: 2048 x 1152 (16:9)
+    const terrainGeo = new THREE.PlaneGeometry(16, 9, 64, 64);
+    const textureLoader = new THREE.TextureLoader();
+
+    const groundTex = textureLoader.load('lunar_cell_surface.png', () => {
+      renderer.render(scene, camera);
+    });
+    groundTex.colorSpace = THREE.SRGBColorSpace;
+    groundTex.anisotropy = 16;
+
+    const terrainMat = new THREE.MeshStandardMaterial({
+      map: groundTex,
+      roughness: 0.92,
+      metalness: 0.08
+    });
+    const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
+    terrainMesh.receiveShadow = true;
+    scene.add(terrainMesh);
+
+    // Cell Boundary Frame (Cadastral Lines)
+    const frameGeo = new THREE.EdgesGeometry(terrainGeo);
+    const frameMat = new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.4 });
+    const frameMesh = new THREE.LineSegments(frameGeo, frameMat);
+    frameMesh.position.z = 0.005;
+    scene.add(frameMesh);
+
+    // Congratulation Decal Mesh (Slightly offset to avoid Z-fighting)
+    const decalGeo = new THREE.PlaneGeometry(16, 9);
+    let decalTex = textureLoader.load('output_monument_decal.png', (tex) => {
+      tex.colorSpace = THREE.SRGBColorSpace;
+      renderer.render(scene, camera);
+    });
+    decalTex.colorSpace = THREE.SRGBColorSpace;
+
+    const decalMat = new THREE.MeshStandardMaterial({
+      map: decalTex,
+      transparent: true,
+      roughness: 0.88,
+      metalness: 0.12,
+      depthWrite: false
+    });
+    const decalMesh = new THREE.Mesh(decalGeo, decalMat);
+    decalMesh.position.z = 0.01;
+    scene.add(decalMesh);
+
+    // UI Event Listeners
+    const slAzimuth = document.getElementById('slider-azimuth');
+    const slElevation = document.getElementById('slider-elevation');
+    const slLight = document.getElementById('slider-light');
+    const valAzimuth = document.getElementById('val-azimuth');
+    const valElevation = document.getElementById('val-elevation');
+    const valLight = document.getElementById('val-light');
+
+    function syncLighting() {
+      const az = parseFloat(slAzimuth.value);
+      const el = parseFloat(slElevation.value);
+      const lt = parseFloat(slLight.value);
+      valAzimuth.innerText = `${az}°`;
+      valElevation.innerText = `${el}°`;
+      valLight.innerText = lt.toFixed(1);
+      updateSun(az, el, lt);
+    }
+    slAzimuth.addEventListener('input', syncLighting);
+    slElevation.addEventListener('input', syncLighting);
+    slLight.addEventListener('input', syncLighting);
+
+    const btnToggleDecal = document.getElementById('btn-toggle-decal');
+    btnToggleDecal.addEventListener('click', () => {
+      decalMesh.visible = !decalMesh.visible;
+      btnToggleDecal.innerText = decalMesh.visible ? 'Скрыть надпись' : 'Показать надпись';
+    });
+
+    document.getElementById('btn-reset-view').addEventListener('click', () => {
+      camera.position.set(0, -6.5, 9.5);
+      controls.target.set(0, 0, 0);
+    });
+
+    // Instant image preview loader for other AI outputs
+    const fileInput = document.getElementById('file-input');
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = () => {
+          const newTex = new THREE.Texture(img);
+          newTex.colorSpace = THREE.SRGBColorSpace;
+          newTex.needsUpdate = true;
+          decalMesh.material.map = newTex;
+          decalMesh.material.needsUpdate = true;
+          decalMesh.visible = true;
+          btnToggleDecal.innerText = 'Скрыть надпись';
+          console.log('Loaded new congratulation texture:', file.name, img.width, img.height);
+        };
+      };
+      reader.readAsDataURL(file);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

@@ -1,0 +1,691 @@
+{
+  "font_family": "Lunar Stone 3D",
+  "base_font": "Exo 2 Black",
+  "created_at": "2026-10-22 11:45:49",
+  "glyphs": {
+    "А": {
+      "char": "А",
+      "codepoint": 1040,
+      "hex": "U_0410",
+      "file": "RU_U_0410.svg",
+      "width": 1003,
+      "height": 1028,
+      "aspect": 0.976
+    },
+    "Б": {
+      "char": "Б",
+      "codepoint": 1041,
+      "hex": "U_0411",
+      "file": "RU_U_0411.svg",
+      "width": 874,
+      "height": 1044,
+      "aspect": 0.837
+    },
+    "В": {
+      "char": "В",
+      "codepoint": 1042,
+      "hex": "U_0412",
+      "file": "RU_U_0412.svg",
+      "width": 883,
+      "height": 1044,
+      "aspect": 0.846
+    },
+    "Г": {
+      "char": "Г",
+      "codepoint": 1043,
+      "hex": "U_0413",
+      "file": "RU_U_0413.svg",
+      "width": 798,
+      "height": 1032,
+      "aspect": 0.773
+    },
+    "Д": {
+      "char": "Д",
+      "codepoint": 1044,
+      "hex": "U_0414",
+      "file": "RU_U_0414.svg",
+      "width": 1062,
+      "height": 1179,
+      "aspect": 0.901
+    },
+    "Е": {
+      "char": "Е",
+      "codepoint": 1045,
+      "hex": "U_0415",
+      "file": "RU_U_0415.svg",
+      "width": 823,
+      "height": 1036,
+      "aspect": 0.794
+    },
+    "Ё": {
+      "char": "Ё",
+      "codepoint": 1025,
+      "hex": "U_0401",
+      "file": "RU_U_0401.svg",
+      "width": 823,
+      "height": 1246,
+      "aspect": 0.661
+    },
+    "Ж": {
+      "char": "Ж",
+      "codepoint": 1046,
+      "hex": "U_0416",
+      "file": "RU_U_0416.svg",
+      "width": 1256,
+      "height": 1028,
+      "aspect": 1.222
+    },
+    "З": {
+      "char": "З",
+      "codepoint": 1047,
+      "hex": "U_0417",
+      "file": "RU_U_0417.svg",
+      "width": 838,
+      "height": 1044,
+      "aspect": 0.803
+    },
+    "И": {
+      "char": "И",
+      "codepoint": 1048,
+      "hex": "U_0418",
+      "file": "RU_U_0418.svg",
+      "width": 922,
+      "height": 1028,
+      "aspect": 0.897
+    },
+    "Й": {
+      "char": "Й",
+      "codepoint": 1049,
+      "hex": "U_0419",
+      "file": "RU_U_0419.svg",
+      "width": 922,
+      "height": 1248,
+      "aspect": 0.739
+    },
+    "К": {
+      "char": "К",
+      "codepoint": 1050,
+      "hex": "U_041A",
+      "file": "RU_U_041A.svg",
+      "width": 921,
+      "height": 1028,
+      "aspect": 0.896
+    },
+    "Л": {
+      "char": "Л",
+      "codepoint": 1051,
+      "hex": "U_041B",
+      "file": "RU_U_041B.svg",
+      "width": 959,
+      "height": 1040,
+      "aspect": 0.922
+    },
+    "М": {
+      "char": "М",
+      "codepoint": 1052,
+      "hex": "U_041C",
+      "file": "RU_U_041C.svg",
+      "width": 1174,
+      "height": 1028,
+      "aspect": 1.142
+    },
+    "Н": {
+      "char": "Н",
+      "codepoint": 1053,
+      "hex": "U_041D",
+      "file": "RU_U_041D.svg",
+      "width": 910,
+      "height": 1028,
+      "aspect": 0.885
+    },
+    "О": {
+      "char": "О",
+      "codepoint": 1054,
+      "hex": "U_041E",
+      "file": "RU_U_041E.svg",
+      "width": 945,
+      "height": 1056,
+      "aspect": 0.895
+    },
+    "П": {
+      "char": "П",
+      "codepoint": 1055,
+      "hex": "U_041F",
+      "file": "RU_U_041F.svg",
+      "width": 906,
+      "height": 1028,
+      "aspect": 0.881
+    },
+    "Р": {
+      "char": "Р",
+      "codepoint": 1056,
+      "hex": "U_0420",
+      "file": "RU_U_0420.svg",
+      "width": 880,
+      "height": 1038,
+      "aspect": 0.848
+    },
+    "С": {
+      "char": "С",
+      "codepoint": 1057,
+      "hex": "U_0421",
+      "file": "RU_U_0421.svg",
+      "width": 857,
+      "height": 1052,
+      "aspect": 0.815
+    },
+    "Т": {
+      "char": "Т",
+      "codepoint": 1058,
+      "hex": "U_0422",
+      "file": "RU_U_0422.svg",
+      "width": 905,
+      "height": 1028,
+      "aspect": 0.88
+    },
+    "У": {
+      "char": "У",
+      "codepoint": 1059,
+      "hex": "U_0423",
+      "file": "RU_U_0423.svg",
+      "width": 939,
+      "height": 1044,
+      "aspect": 0.899
+    },
+    "Ф": {
+      "char": "Ф",
+      "codepoint": 1060,
+      "hex": "U_0424",
+      "file": "RU_U_0424.svg",
+      "width": 1147,
+      "height": 1086,
+      "aspect": 1.056
+    },
+    "Х": {
+      "char": "Х",
+      "codepoint": 1061,
+      "hex": "U_0425",
+      "file": "RU_U_0425.svg",
+      "width": 989,
+      "height": 1028,
+      "aspect": 0.962
+    },
+    "Ц": {
+      "char": "Ц",
+      "codepoint": 1062,
+      "hex": "U_0426",
+      "file": "RU_U_0426.svg",
+      "width": 966,
+      "height": 1179,
+      "aspect": 0.819
+    },
+    "Ч": {
+      "char": "Ч",
+      "codepoint": 1063,
+      "hex": "U_0427",
+      "file": "RU_U_0427.svg",
+      "width": 904,
+      "height": 1028,
+      "aspect": 0.879
+    },
+    "Ш": {
+      "char": "Ш",
+      "codepoint": 1064,
+      "hex": "U_0428",
+      "file": "RU_U_0428.svg",
+      "width": 1207,
+      "height": 1028,
+      "aspect": 1.174
+    },
+    "Щ": {
+      "char": "Щ",
+      "codepoint": 1065,
+      "hex": "U_0429",
+      "file": "RU_U_0429.svg",
+      "width": 1279,
+      "height": 1179,
+      "aspect": 1.085
+    },
+    "Ъ": {
+      "char": "Ъ",
+      "codepoint": 1066,
+      "hex": "U_042A",
+      "file": "RU_U_042A.svg",
+      "width": 1059,
+      "height": 1036,
+      "aspect": 1.022
+    },
+    "Ы": {
+      "char": "Ы",
+      "codepoint": 1067,
+      "hex": "U_042B",
+      "file": "RU_U_042B.svg",
+      "width": 1143,
+      "height": 1036,
+      "aspect": 1.103
+    },
+    "Ь": {
+      "char": "Ь",
+      "codepoint": 1068,
+      "hex": "U_042C",
+      "file": "RU_U_042C.svg",
+      "width": 859,
+      "height": 1036,
+      "aspect": 0.829
+    },
+    "Э": {
+      "char": "Э",
+      "codepoint": 1069,
+      "hex": "U_042D",
+      "file": "RU_U_042D.svg",
+      "width": 854,
+      "height": 1052,
+      "aspect": 0.812
+    },
+    "Ю": {
+      "char": "Ю",
+      "codepoint": 1070,
+      "hex": "U_042E",
+      "file": "RU_U_042E.svg",
+      "width": 1234,
+      "height": 1056,
+      "aspect": 1.169
+    },
+    "Я": {
+      "char": "Я",
+      "codepoint": 1071,
+      "hex": "U_042F",
+      "file": "RU_U_042F.svg",
+      "width": 897,
+      "height": 1038,
+      "aspect": 0.864
+    },
+    "A": {
+      "char": "A",
+      "codepoint": 65,
+      "hex": "U_0041",
+      "file": "EN_U_0041.svg",
+      "width": 1003,
+      "height": 1028,
+      "aspect": 0.976
+    },
+    "B": {
+      "char": "B",
+      "codepoint": 66,
+      "hex": "U_0042",
+      "file": "EN_U_0042.svg",
+      "width": 883,
+      "height": 1044,
+      "aspect": 0.846
+    },
+    "C": {
+      "char": "C",
+      "codepoint": 67,
+      "hex": "U_0043",
+      "file": "EN_U_0043.svg",
+      "width": 857,
+      "height": 1052,
+      "aspect": 0.815
+    },
+    "D": {
+      "char": "D",
+      "codepoint": 68,
+      "hex": "U_0044",
+      "file": "EN_U_0044.svg",
+      "width": 919,
+      "height": 1048,
+      "aspect": 0.877
+    },
+    "E": {
+      "char": "E",
+      "codepoint": 69,
+      "hex": "U_0045",
+      "file": "EN_U_0045.svg",
+      "width": 823,
+      "height": 1036,
+      "aspect": 0.794
+    },
+    "F": {
+      "char": "F",
+      "codepoint": 70,
+      "hex": "U_0046",
+      "file": "EN_U_0046.svg",
+      "width": 813,
+      "height": 1032,
+      "aspect": 0.788
+    },
+    "G": {
+      "char": "G",
+      "codepoint": 71,
+      "hex": "U_0047",
+      "file": "EN_U_0047.svg",
+      "width": 901,
+      "height": 1056,
+      "aspect": 0.853
+    },
+    "H": {
+      "char": "H",
+      "codepoint": 72,
+      "hex": "U_0048",
+      "file": "EN_U_0048.svg",
+      "width": 910,
+      "height": 1028,
+      "aspect": 0.885
+    },
+    "I": {
+      "char": "I",
+      "codepoint": 73,
+      "hex": "U_0049",
+      "file": "EN_U_0049.svg",
+      "width": 517,
+      "height": 1028,
+      "aspect": 0.503
+    },
+    "J": {
+      "char": "J",
+      "codepoint": 74,
+      "hex": "U_004A",
+      "file": "EN_U_004A.svg",
+      "width": 646,
+      "height": 1042,
+      "aspect": 0.62
+    },
+    "K": {
+      "char": "K",
+      "codepoint": 75,
+      "hex": "U_004B",
+      "file": "EN_U_004B.svg",
+      "width": 934,
+      "height": 1028,
+      "aspect": 0.909
+    },
+    "L": {
+      "char": "L",
+      "codepoint": 76,
+      "hex": "U_004C",
+      "file": "EN_U_004C.svg",
+      "width": 803,
+      "height": 1032,
+      "aspect": 0.778
+    },
+    "M": {
+      "char": "M",
+      "codepoint": 77,
+      "hex": "U_004D",
+      "file": "EN_U_004D.svg",
+      "width": 1174,
+      "height": 1028,
+      "aspect": 1.142
+    },
+    "N": {
+      "char": "N",
+      "codepoint": 78,
+      "hex": "U_004E",
+      "file": "EN_U_004E.svg",
+      "width": 937,
+      "height": 1028,
+      "aspect": 0.911
+    },
+    "O": {
+      "char": "O",
+      "codepoint": 79,
+      "hex": "U_004F",
+      "file": "EN_U_004F.svg",
+      "width": 945,
+      "height": 1056,
+      "aspect": 0.895
+    },
+    "P": {
+      "char": "P",
+      "codepoint": 80,
+      "hex": "U_0050",
+      "file": "EN_U_0050.svg",
+      "width": 880,
+      "height": 1038,
+      "aspect": 0.848
+    },
+    "Q": {
+      "char": "Q",
+      "codepoint": 81,
+      "hex": "U_0051",
+      "file": "EN_U_0051.svg",
+      "width": 945,
+      "height": 1317,
+      "aspect": 0.718
+    },
+    "R": {
+      "char": "R",
+      "codepoint": 82,
+      "hex": "U_0052",
+      "file": "EN_U_0052.svg",
+      "width": 913,
+      "height": 1038,
+      "aspect": 0.88
+    },
+    "S": {
+      "char": "S",
+      "codepoint": 83,
+      "hex": "U_0053",
+      "file": "EN_U_0053.svg",
+      "width": 857,
+      "height": 1056,
+      "aspect": 0.812
+    },
+    "T": {
+      "char": "T",
+      "codepoint": 84,
+      "hex": "U_0054",
+      "file": "EN_U_0054.svg",
+      "width": 905,
+      "height": 1028,
+      "aspect": 0.88
+    },
+    "U": {
+      "char": "U",
+      "codepoint": 85,
+      "hex": "U_0055",
+      "file": "EN_U_0055.svg",
+      "width": 913,
+      "height": 1042,
+      "aspect": 0.876
+    },
+    "V": {
+      "char": "V",
+      "codepoint": 86,
+      "hex": "U_0056",
+      "file": "EN_U_0056.svg",
+      "width": 976,
+      "height": 1028,
+      "aspect": 0.949
+    },
+    "W": {
+      "char": "W",
+      "codepoint": 87,
+      "hex": "U_0057",
+      "file": "EN_U_0057.svg",
+      "width": 1265,
+      "height": 1028,
+      "aspect": 1.231
+    },
+    "X": {
+      "char": "X",
+      "codepoint": 88,
+      "hex": "U_0058",
+      "file": "EN_U_0058.svg",
+      "width": 989,
+      "height": 1028,
+      "aspect": 0.962
+    },
+    "Y": {
+      "char": "Y",
+      "codepoint": 89,
+      "hex": "U_0059",
+      "file": "EN_U_0059.svg",
+      "width": 976,
+      "height": 1028,
+      "aspect": 0.949
+    },
+    "Z": {
+      "char": "Z",
+      "codepoint": 90,
+      "hex": "U_005A",
+      "file": "EN_U_005A.svg",
+      "width": 850,
+      "height": 1028,
+      "aspect": 0.827
+    },
+    "0": {
+      "char": "0",
+      "codepoint": 48,
+      "hex": "U_0030",
+      "file": "NUM_U_0030.svg",
+      "width": 892,
+      "height": 1056,
+      "aspect": 0.845
+    },
+    "1": {
+      "char": "1",
+      "codepoint": 49,
+      "hex": "U_0031",
+      "file": "NUM_U_0031.svg",
+      "width": 694,
+      "height": 1028,
+      "aspect": 0.675
+    },
+    "2": {
+      "char": "2",
+      "codepoint": 50,
+      "hex": "U_0032",
+      "file": "NUM_U_0032.svg",
+      "width": 837,
+      "height": 1040,
+      "aspect": 0.805
+    },
+    "3": {
+      "char": "3",
+      "codepoint": 51,
+      "hex": "U_0033",
+      "file": "NUM_U_0033.svg",
+      "width": 817,
+      "height": 1056,
+      "aspect": 0.774
+    },
+    "4": {
+      "char": "4",
+      "codepoint": 52,
+      "hex": "U_0034",
+      "file": "NUM_U_0034.svg",
+      "width": 934,
+      "height": 1028,
+      "aspect": 0.909
+    },
+    "5": {
+      "char": "5",
+      "codepoint": 53,
+      "hex": "U_0035",
+      "file": "NUM_U_0035.svg",
+      "width": 819,
+      "height": 1040,
+      "aspect": 0.787
+    },
+    "6": {
+      "char": "6",
+      "codepoint": 54,
+      "hex": "U_0036",
+      "file": "NUM_U_0036.svg",
+      "width": 850,
+      "height": 1052,
+      "aspect": 0.808
+    },
+    "7": {
+      "char": "7",
+      "codepoint": 55,
+      "hex": "U_0037",
+      "file": "NUM_U_0037.svg",
+      "width": 827,
+      "height": 1028,
+      "aspect": 0.804
+    },
+    "8": {
+      "char": "8",
+      "codepoint": 56,
+      "hex": "U_0038",
+      "file": "NUM_U_0038.svg",
+      "width": 868,
+      "height": 1056,
+      "aspect": 0.822
+    },
+    "9": {
+      "char": "9",
+      "codepoint": 57,
+      "hex": "U_0039",
+      "file": "NUM_U_0039.svg",
+      "width": 847,
+      "height": 1052,
+      "aspect": 0.805
+    },
+    "!": {
+      "char": "!",
+      "codepoint": 33,
+      "hex": "U_0021",
+      "file": "SYM_U_0021.svg",
+      "width": 510,
+      "height": 1033,
+      "aspect": 0.494
+    },
+    "?": {
+      "char": "?",
+      "codepoint": 63,
+      "hex": "U_003F",
+      "file": "SYM_U_003F.svg",
+      "width": 793,
+      "height": 1050,
+      "aspect": 0.755
+    },
+    "+": {
+      "char": "+",
+      "codepoint": 43,
+      "hex": "U_002B",
+      "file": "SYM_U_002B.svg",
+      "width": 773,
+      "height": 809,
+      "aspect": 0.956
+    },
+    "-": {
+      "char": "-",
+      "codepoint": 45,
+      "hex": "U_002D",
+      "file": "SYM_U_002D.svg",
+      "width": 593,
+      "height": 460,
+      "aspect": 1.289
+    },
+    "&": {
+      "char": "&",
+      "codepoint": 38,
+      "hex": "U_0026",
+      "file": "SYM_U_0026.svg",
+      "width": 1009,
+      "height": 1056,
+      "aspect": 0.955
+    },
+    ".": {
+      "char": ".",
+      "codepoint": 46,
+      "hex": "U_002E",
+      "file": "SYM_U_002E.svg",
+      "width": 493,
+      "height": 523,
+      "aspect": 0.943
+    },
+    ",": {
+      "char": ",",
+      "codepoint": 44,
+      "hex": "U_002C",
+      "file": "SYM_U_002C.svg",
+      "width": 489,
+      "height": 685,
+      "aspect": 0.714
+    }
+  }
+}

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moon of Love — Сердце-Луна признаний</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 3D Canvas -->
+  <div id="canvas-container"><canvas data-engine="three.js r160" width="764" height="485" style="display: block; width: 764px; height: 485px; touch-action: none;"></canvas></div>
+
+  <!-- Header HUD -->
+  <header>
+    <div class="logo-badge">
+      <div class="logo-icon">💖</div>
+      <div class="logo-text">
+        <h1>MOON OF LOVE</h1>
+        <p>Интерактивная 3D Сердце-Луна</p>
+      </div>
+    </div>
+
+    <div class="stats-badge">
+      <span>Занято: <strong id="stats-count">3</strong> / 1,000,000</span>
+      <span>Режим: <strong id="zoom-level-text" style="color: #e5b95f;">Макро (Поверхность)</strong></span>
+      <span>Слой: <strong id="surface-mode-text" style="color: #5fa8e5;">Фото 4K NASA</strong></span>
+    </div>
+  </header>
+
+  <!-- Interactive Hint -->
+  <div class="hint-box" id="picking-hint" style="display: none;">
+    🎯 Нажмите на любую точку Луны, чтобы закрепить за собой этот участок!
+  </div>
+
+  <!-- Bottom Floating Action Controls -->
+  <div class="bottom-controls">
+    <button class="btn-primary" id="btn-open-order">
+      ✨ Оставить след (149 ₽)
+    </button>
+    <button class="btn-secondary" id="btn-pick-location">
+      📍 Выбрать на Луне
+    </button>
+    <button class="btn-secondary" id="btn-random-view">
+      🎲 Случайное признание
+    </button>
+    <button class="btn-secondary" id="btn-top-view">
+      🔝 Вид сверху
+    </button>
+    <button class="btn-secondary" id="btn-toggle-grid">
+      🌐 Сетка 1,000,000
+    </button>
+    <button class="btn-secondary" id="btn-toggle-surface">
+      📷 Слой: NASA 4K
+    </button>
+    <button class="btn-secondary" id="btn-orbit-view" style="display: inline-block; background: rgba(95, 168, 229, 0.25); border-color: rgb(95, 168, 229);">
+      🚀 На орбиту
+    </button>
+  </div>
+
+  <!-- 3D Marker Hover/Click Tooltip -->
+  <div id="plot-tooltip" class="plot-tooltip">
+    <div id="tooltip-coords" class="tooltip-coords">SEC-00000</div>
+    <div id="tooltip-names" class="tooltip-names">Имена</div>
+    <div id="tooltip-msg" class="tooltip-msg">«Текст признания»</div>
+  </div>
+
+  <!-- Floating Luxury Love Card HUD -->
+  <div id="love-card" class="love-card active">
+    <button class="love-card-close" id="btn-close-love-card">×</button>
+    <div class="love-card-badge">💖 УЧАСТОК НА ЛУНЕ ЛЮБВИ</div>
+    <div class="love-card-id" id="card-plot-id">SEC-CU-0588438</div>
+    <div class="love-card-names" id="card-names">Алексей &amp; Мария</div>
+    <div class="love-card-message" id="card-message">«Ты — мой космос и моя бесконечность. С годовщиной!»</div>
+    <div class="love-card-meta">
+      <span id="card-coords">Широта: 14.16° N | Долгота: -22.5° E</span>
+      <span id="card-date">2026-02-14</span>
+    </div>
+    <button class="btn-card-cert" id="btn-card-open-cert">
+      📜 Посмотреть электронный паспорт
+    </button>
+  </div>
+
+  <!-- Order / Dedication Modal -->
+  <div class="modal-overlay" id="order-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Регистрация участка на Луне</h2>
+        <button class="btn-close" id="btn-close-order">×</button>
+      </div>
+
+      <!-- Assigned Coordinates -->
+      <div class="coordinate-badge">
+        <div>
+          <span style="font-size: 11px; opacity: 0.8; display: block;">Координаты участка:</span>
+          <strong id="current-coords-text">Генерация...</strong>
+        </div>
+        <span style="font-size: 11px; background: rgba(229,185,95,0.2); padding: 4px 8px; border-radius: 4px;">Свободен</span>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Имена влюбленных / От кого кому</label>
+        <input type="text" id="input-names" class="form-input" placeholder="например: Данил &amp; Екатерина" maxlength="40">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Текст признания / памятная дата</label>
+        <textarea id="input-message" class="form-textarea" placeholder="Напишите ваше признание, клятву или поздравление..." maxlength="70"></textarea>
+        <div class="char-counter" id="char-count">0/70</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Стиль гравировки на грунте</label>
+        <select id="select-style" class="form-select">
+          <option value="gold">✨ Лунное золото (Теплый свет)</option>
+          <option value="silver">🌙 Серебряная гравировка (Классика)</option>
+          <option value="neon">⚡ Бирюзовый неоновый импульс</option>
+        </select>
+      </div>
+
+      <!-- Payment Method Selection -->
+      <div class="form-group">
+        <label class="form-label">Способ оплаты (149 ₽)</label>
+        <div class="payment-grid">
+          <div class="payment-option selected" data-method="sbp">
+            <span>⚡ СБП (0% комиссия)</span>
+          </div>
+          <div class="payment-option" data-method="card">
+            <span>💳 Банковская карта РФ</span>
+          </div>
+          <div class="payment-option" data-method="stars">
+            <span>⭐ Telegram Stars</span>
+          </div>
+          <div class="payment-option" data-method="crypto">
+            <span>💎 Криптовалюта (USDT / TON)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legal Disclaimer Checkbox -->
+      <div class="disclaimer-box">
+        <input type="checkbox" id="chk-disclaimer" checked="">
+        <label for="chk-disclaimer" class="disclaimer-text">
+          Я ознакомлен(а) и согласен(а) с условиями <a>Публичной оферты</a>: приобретение участка является цифровым развлекательным контентом. Надпись и сертификат действуют в рамках работы сервиса. Возврат после цифровой гравировки не предусмотрен.
+        </label>
+      </div>
+
+      <div id="order-status" style="display: none; font-size: 12px; margin-bottom: 12px; text-align: center;"></div>
+
+      <button class="btn-primary" id="btn-submit-order" style="width: 100%; justify-content: center;">
+        Оплатить 149 ₽ и увековечить
+      </button>
+    </div>
+  </div>
+
+  <!-- Digital Certificate Modal -->
+  <div class="modal-overlay" id="cert-modal">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2>Сертификат подлинности участка</h2>
+        <button class="btn-close" id="btn-close-cert">×</button>
+      </div>
+
+      <div class="certificate-container" id="printable-certificate">
+        <div class="cert-border-inner">
+          <div class="cert-header">Official Registry of Lunar Love</div>
+          <div class="cert-title">СЕРТИФИКАТ ВЛАДЕНИЯ</div>
+          
+          <div style="font-size: 11px; color: #a0a5b8; margin-bottom: 6px;">Настоящим удостоверяется участок на Сердце-Луне:</div>
+          <div class="cert-names" id="cert-names">Имена</div>
+
+          <div class="cert-message" id="cert-msg">«Текст признания»</div>
+
+          <div class="cert-meta">
+            <div>
+              <div style="font-size: 9px; opacity: 0.7;">ИДЕНТИФИКАТОР</div>
+              <strong id="cert-id" style="color: #e5b95f;">SEC-00000</strong>
+            </div>
+            <div>
+              <div style="font-size: 9px; opacity: 0.7;">КООРДИНАТЫ</div>
+              <strong id="cert-coords">0° N, 0° E</strong>
+            </div>
+            <div>
+              <div style="font-size: 9px; opacity: 0.7;">ДАТА ВНЕСЕНИЯ</div>
+              <strong id="cert-date">2026-09-23</strong>
+            </div>
+          </div>
+
+          <div class="cert-qr">
+            ★ Запись внесена в реестр арт-проекта Moon of Love. Охраняется силой любви ★
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-top: 18px;">
+        <button class="btn-secondary" id="btn-print-cert" style="flex: 1;">
+          🖨️ Распечатать / PDF
+        </button>
+        <button class="btn-primary" onclick="document.getElementById('cert-modal').classList.remove('active');" style="flex: 1; justify-content: center;">
+          Показать на Луне
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js App Script (ES Module) -->
+  <script type="module" src="app.js"></script>
+
+
+
+</body></html>
